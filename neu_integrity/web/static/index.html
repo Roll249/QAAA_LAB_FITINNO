@@ -483,7 +483,9 @@ async function loadAnomalies() {
       `<div style="display:flex;align-items:center;gap:7px"><div class="bar" style="flex:1">
        <i style="width:${(r.anomaly_score*100).toFixed(0)}%"></i></div>
        <b style="font-variant-numeric:tabular-nums">${nf(r.anomaly_score,3)}</b></div>`},
+    {label:'P(bất thường)', num:true, get:r=>r.anomaly_probability==null?'—':nf(r.anomaly_probability*100,0)+'%'},
     {label:'Nhãn', html:true, get:r=>pill(r.anomaly_label, LABEL_COLOR[r.anomaly_label])},
+    {label:'Nguồn lệch', get:r=>r.component_driver||'—'},
     {label:'IF', html:true, get:r=>r.iforest_outlier?pill('ngoại lai','var(--distribution)'):'<span class="muted">—</span>'},
     {label:'Bằng chứng', key:'evidence', cls:'ev'},
   ]);
@@ -576,7 +578,9 @@ async function showStudent(id) {
           <div class="n">chênh ${s.tci_delta>0?'+':''}${nf(s.tci_delta,3)}</div></div>
         <div class="card kpi"><div class="l">Xếp loại</div>
           <div class="v" style="font-size:17px">${pill(s.nominal_band, BAND_COLOR[s.nominal_band])} → ${pill(s.tci_band, BAND_COLOR[s.tci_band])}</div>
-          <div class="n">${esc(s.band_ambiguity)} · tin cậy ${esc(s.confidence)}</div></div>
+          <div class="n">${esc(s.band_ambiguity)} · tin cậy ${esc(s.confidence)}${s.band_probability!=null?` · P(mức) ${nf(s.band_probability*100,0)}%`:''}</div></div>
+        <div class="card kpi"><div class="l">Thứ hạng TCI</div><div class="v">${s.rank_tci??'—'}</div>
+          <div class="n">${s.rank_ci_lo!=null?`KTC 95%: ${nf(s.rank_ci_lo,0)} – ${nf(s.rank_ci_hi,0)}`:'chưa xếp hạng'} · danh nghĩa ${s.rank_nominal??'—'}</div></div>
         <div class="card kpi"><div class="l">Độ phủ</div><div class="v">${s.n_courses}</div>
           <div class="n">học phần · ${nf(s.credits_total,0)} TC · n_eff ${nf(s.n_effective,1)}</div></div>
       </div>

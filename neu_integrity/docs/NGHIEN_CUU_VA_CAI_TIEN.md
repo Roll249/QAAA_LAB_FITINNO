@@ -254,7 +254,7 @@ flowchart LR
 ### 4.3. Một kết luận cần nói rõ về thứ hạng
 
 SV S00847: GPA danh nghĩa 3,625 (hạng 1.031) → TCI 3,612 (hạng 1.072). **Khoảng tin cậy 95% của
-thứ hạng: 177–2.678.** Độ rộng trung vị của khoảng thứ hạng là ~2.160 bậc trên 3.725 SV xếp loại
+thứ hạng: 181–2.681.** Độ rộng trung vị của khoảng thứ hạng là ~2.160 bậc trên 3.725 SV xếp loại
 được. "Tụt 41 bậc" không mang thông tin — thứ hạng chi tiết từ điểm học phần không đủ phân giải;
 quyết định học bổng nên dựa trên **xác suất thuộc mức** (`band_probability`) và KTC, đúng tinh thần
 Goldstein & Spiegelhalter (1996).
@@ -272,13 +272,13 @@ cùng môn — cách đề bài gợi ý).
 
 | Bộ phát hiện | AUC TB | Tìm lại trong top 5% | Recall ở ngưỡng riêng | Gắn cờ sai (lớp sạch) | Gắn cờ trên dữ liệu gốc |
 |---|---|---|---|---|---|
-| **Bản 2.0** | **0,764** | **32,4%** | 18,9% | **0,0%** | **0,9%** |
+| **Bản 2.0** | **0,768** | **32,4%** | 18,9% | **0,0%** | **0,9%** |
 | Bản 1.0 | 0,749 | 29,2% | 27,9% | 0,1% | 3,6% |
 | Z-score ngây thơ | 0,668 | 22,4% | 17,0% | 0,0% | 2,3% |
 
 AUC theo kịch bản (bản 2.0 / bản 1.0): cho điểm đồng loạt 0,95/0,85 (m = 0,5), 0,94/0,93, 0,98/0,97 ·
 xáo trộn điểm 0,79/0,68 · nâng điểm quá trình 0,53/0,53, 0,69/0,60, 0,79/0,60 · dịch mức tăng
-0,55/0,48, 0,82/0,82, 0,91/0,94 · **dịch mức giảm 0,47/0,57, 0,63/0,83, 0,89/0,94**.
+0,55/0,48, 0,82/0,82, 0,91/0,94 · **dịch mức giảm 0,48/0,57, 0,67/0,83, 0,89/0,94**.
 
 **Đọc kết quả trung thực:** bản 2.0 xếp hạng tốt hơn tổng thể với danh sách gắn cờ ngắn hơn 4 lần,
 vượt trội ở biến dạng phân phối và lạm phát điểm quá trình, nhưng **kém bản 1.0 ở dịch mức thuần chiều
@@ -287,6 +287,8 @@ giảm**. Nguyên nhân: τ riêng từng môn làm giảm độ nhạy ở nh�
 "ở ngưỡng riêng" của bản 1.0 cao hơn chủ yếu vì nó gắn cờ nhiều hơn; ở **cùng độ dài danh sách** (top 5%)
 bản 2.0 tìm lại nhiều hơn. Đã thử ba mức co ngót τ (`tau_prior_df` = 4 / 20 / ∞): AUC 0,759 / 0,752 /
 0,763 — khác biệt trong biên nhiễu; giữ 4 vì recall tốt nhất. Toàn bộ số liệu: `outputs/tables/evaluation_injection*.csv`, hình `fig10_evaluation`.
+
+**Thu hẹp điểm yếu chiều giảm (tín hiệu "tỷ lệ A thấp bất thường").** Điểm của khoa nằm sát trần (TB 7,6; 36% lượt điểm đạt A), nên lớp bị nâng điểm để lại nhiều dấu vết cùng lúc (tỷ lệ A vọt, dồn trần, σ bị nén), còn lớp bị hạ điểm chỉ dịch mức: hạ 1 điểm làm tỷ lệ A rơi 36% → 6% nhưng tỷ lệ trượt chỉ 4,8% → 8,8%, xa ngưỡng 30%. Bản đầu của 2.0 chỉ tính "tỷ lệ A quá cao" và "tỷ lệ trượt cao", nên lớp chấm chặt gần như chỉ còn tiêu chí lệch mức lên tiếng. Thêm tín hiệu đối xứng — tỷ lệ A thấp hơn kỳ vọng có ý nghĩa (z_a âm), tính vào phía chấm chặt (`a_rate_deficit_signal=True`). So sánh ghép cặp trên cùng các lớp cấy: dịch mức giảm 1 điểm AUC 0,63 → 0,67 (một lần rút mẫu khác: 0,66 → 0,73), các kịch bản khác thay đổi ≤ 0,002, top 5% / gắn cờ sai / gắn cờ trên dữ liệu gốc không đổi; trên dữ liệu thật vẫn đúng 7 lớp bị gắn cờ, cùng nhãn. Biến thể mạnh hơn (cho tín hiệu này nâng sàn điểm một mình) không cải thiện thêm mà tăng gắn cờ sai — đã gỡ. Khoảng cách còn lại với bản 1.0 (0,67 vs 0,83) là đánh đổi có chủ đích: muốn đuổi kịp phải tăng sức nặng tiêu chí lệch mức hoặc nới τ, tức quay lại p-value quá tự tin.
 
 **Quá trình chọn cấu hình bằng dữ liệu (minh bạch).** Benchmark đã bác bỏ hai lựa chọn "có vẻ
 đúng về lý thuyết" của chính đợt cải tiến này:

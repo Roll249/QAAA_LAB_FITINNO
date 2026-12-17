@@ -351,3 +351,30 @@ class TestArtifactsEvaluation:
         raw = ev.synthetic_raw(5000)
         assert len(raw) > 4500
         assert set(raw.columns) >= {G.student_id, G.class_id, G.score_10}
+
+
+# ==========================================================================
+# Tín hiệu đối xứng: tỷ lệ A thấp bất thường (lớp chấm chặt)
+# ==========================================================================
+class TestARateDeficit:
+    def test_ty_le_a_sut_duoc_tinh_lop_nang_diem_khong_doi(self) -> None:
+        # C070 thuộc môn điểm cao nhất (kỳ vọng tỷ lệ A cao) - hạ điểm làm tỷ lệ A sụt.
+        raw = make_raw(inflate={"C070": -1.2, "C041": 1.5})
+        small = cfg.PipelineConfig(anomaly=cfg.AnomalyConfig(mc_replicates=60))
+        g = preprocess.build_grades(raw, config=small)
+        cw = g[g["stratum"] == "COURSEWORK"].copy()
+        fit = ability.fit_ability_leniency(cw, config=small.ability)
+        prof = preprocess.class_profile(cw)
+        res = {}
+        for flag in (False, True):
+            conf = cfg.AnomalyConfig(mc_replicates=60, a_rate_deficit_signal=flag)
+            res[flag] = s1.detect_anomalies(cw, prof, fit, config=conf).set_index(G.class_key)
+        off, on = res[False], res[True]
+        assert off.loc["C070", "s_a_rate_deficit"] == 0.0
+        assert on.loc["C070", "s_a_rate_deficit"] > 0.0
+        assert on.loc["C070", "anomaly_score"] >= off.loc["C070", "anomaly_score"]
+        assert on.loc["C070", "anomaly_label"] == s1.LABEL_STEEP
+        # Lớp bị nâng điểm: tỷ lệ A cao hơn kỳ vọng nên tín hiệu mới không chạm tới.
+        assert on.loc["C041", "s_a_rate_deficit"] == 0.0
+        assert on.loc["C041", "anomaly_score"] == pytest.approx(off.loc["C041", "anomaly_score"])
+        assert cfg.AnomalyConfig().a_rate_deficit_signal          # bật mặc định

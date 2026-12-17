@@ -23,7 +23,7 @@ neu-aip figures --both       # 10 biểu đồ cho báo cáo
 neu-aip evaluate benchmark   # đánh giá bằng cấy bất thường bán tổng hợp
 neu-aip evaluate scale       # kiểm thử quy mô 10⁵ – 10⁶ lượt điểm
 neu-aip quality              # báo cáo chất lượng dữ liệu
-python -m pytest             # 99 kiểm thử
+python -m pytest             # 100 kiểm thử
 ```
 
 Không cài gói vẫn chạy được: `PYTHONPATH=src python -m neu_aip.pipeline`, `PYTHONPATH=src uvicorn web.api:app --port 8000`.
@@ -88,14 +88,14 @@ X(i,c) = μ + θ(i) + δ(c) + ε          δ(c) = β_năm + β_kỳ + β_môn + 
 - **`anomaly_probability`** — xác suất hậu nghiệm lớp là bất thường (1 − local FDR, Efron) trên bằng chứng kết hợp Cauchy (Liu & Xie 2020, hợp lệ dưới mọi cấu trúc phụ thuộc giữa các tiêu chí).
 - **`component_driver`** — lạm phát nằm ở **quá trình**, **thi**, hay **cả hai**: thông tin hành động được cho Khoa.
 - **`identification`** — cơ sở so sánh (*neo năng lực* / *nhóm tương đương*).
-- Đối chiếu chéo bằng **Isolation Forest + ECOD** (Li et al. 2022): Spearman 0,60 / 0,50; **7/7** lớp gắn cờ nằm trong top 10% đồng thuận ML.
+- Đối chiếu chéo bằng **Isolation Forest + ECOD** (Li et al. 2022): Spearman 0,59 / 0,50; **7/7** lớp gắn cờ nằm trong top 10% đồng thuận ML.
 
 **Kết quả:** 773 lớp được chấm · **7 lớp gắn cờ (0,9%)** · nhãn: 3 `HIGH_INFLATION`, 3 `UNUSUALLY_STEEP`, 1 `SUSPICIOUS_DISTRIBUTION`, 10 `INSUFFICIENT_DATA`.
 
 > **L0170** (M057, 2025-2026, n = 50) — `HIGH_INFLATION`, xác suất hậu nghiệm 64%
 > *lệch mức +1,51 điểm so với kỳ vọng (môn, năm học, năng lực SV, các lớp khác cùng môn); σ = 0,21 so với kỳ vọng 0,92 (z = −4,75); tỷ lệ điểm A 100% (kỳ vọng 47,6%); 96% điểm ≥ 9,5 (kỳ vọng 17,5%); chỉ 8 giá trị điểm khác nhau trên 50 SV; **nguồn lệch: cả quá trình (+1,70) và thi (+1,84)**; so sánh dựa trên mặt bằng của chính môn qua các năm (giả định nhóm tương đương).*
 
-> **Vì sao chỉ 7 lớp (bản 1.0: 28)?** p-value của bản 1.0 quá tự tin — phương sai thống kê t là 10,4 thay vì 1, nên 44% số lớp "có ý nghĩa". Đánh giá bán tổng hợp (mục 9) cho thấy bản 2.0 **xếp hạng lớp bất thường tốt hơn** (AUC 0,764 so với 0,749) trong khi gắn cờ trên dữ liệu gốc **ít hơn 4 lần** (0,9% so với 3,6%).
+> **Vì sao chỉ 7 lớp (bản 1.0: 28)?** p-value của bản 1.0 quá tự tin — phương sai thống kê t là 10,4 thay vì 1, nên 44% số lớp "có ý nghĩa". Đánh giá bán tổng hợp (mục 9) cho thấy bản 2.0 **xếp hạng lớp bất thường tốt hơn** (AUC 0,768 so với 0,749) trong khi gắn cờ trên dữ liệu gốc **ít hơn 4 lần** (0,9% so với 3,6%).
 
 ### Giải pháp 2 — Khắc phục và điều chỉnh điểm
 
@@ -181,8 +181,8 @@ Chế độ `cross_cohort` trả lời mục tiêu *"duy trì công bằng giữ
 |---|---|---|---|
 | Advanced | 29,61% | 23,14% | **−6,47 đ.p.** |
 | Proficient | 29,69% | 29,26% | −0,43 |
-| Intermediate | 28,30% | 32,70% | +4,40 |
-| At-Risk | 12,40% | 14,90% | **+2,50 đ.p.** |
+| Intermediate | 28,30% | 32,78% | +4,48 |
+| At-Risk | 12,40% | 14,82% | **+2,42 đ.p.** |
 
 ---
 
@@ -190,7 +190,7 @@ Chế độ `cross_cohort` trả lời mục tiêu *"duy trì công bằng giữ
 
 Với σ **trong từng sinh viên** = 0,77 trên thang 4, ngay cả SV có độ phủ tốt nhất vẫn có khoảng tin cậy 95% của TCI rộng ±0,35 — gần bằng một dải phân loại (0,40). Trung vị xác suất thuộc đúng mức được gán chỉ **55%**; độ rộng trung vị của **khoảng tin cậy thứ hạng là ~2.160 bậc** trên 3.725 SV.
 
-Ví dụ S00847: GPA 3,625 (hạng 1.031) → TCI 3,612 (hạng 1.072), nhưng **KTC 95% của thứ hạng là 177–2.678** — "tụt 41 bậc" không mang thông tin.
+Ví dụ S00847: GPA 3,625 (hạng 1.031) → TCI 3,612 (hạng 1.072), nhưng **KTC 95% của thứ hạng là 181–2.681** — "tụt 41 bậc" không mang thông tin.
 
 **Khuyến nghị:** dùng TCI như **điểm liên tục kèm khoảng tin cậy và xác suất thuộc mức** cho các quyết định xếp hạng; 4 nhãn là chỉ báo định hướng, không phải cổng cứng. Đây là kết luận rút ra *từ dữ liệu*.
 
@@ -251,7 +251,7 @@ neu_integrity/
 │   ├── figures.py                # 10 biểu đồ báo cáo
 │   └── cli.py                    # neu-aip run | serve | evaluate | figures | quality
 ├── web/api.py · web/static/index.html
-├── tests/test_core.py · tests/test_v2.py     # 99 kiểm thử
+├── tests/test_core.py · tests/test_v2.py     # 100 kiểm thử
 ├── outputs/{tables,figures}/     # CSV, JSON, PNG + SVG
 ├── data/processed/artifacts/     # mô hình đã khớp cho API (tự sinh, không commit)
 └── docs/NGHIEN_CUU_VA_CAI_TIEN.md · docs/PHU_LUC_AI.md
@@ -263,17 +263,17 @@ Nguyên tắc: **mọi hằng số ảnh hưởng tới kết quả nằm trong 
 
 ## 9. Kiểm thử và đánh giá
 
-**99 kiểm thử** (`python -m pytest`): dữ liệu tổng hợp có đáp án biết trước (lớp lạm phát, lớp ép điểm, lớp bị nâng điểm quá trình), hồi quy cho các lỗi đã sửa ở bản 1.0, tính chất toán học (đơn điệu, bị chặn, LOO), lưu/nạp artifact, chấm lớp mới online nhất quán với batch; nhóm `-m real_data` chạy trên dữ liệu BTC.
+**100 kiểm thử** (`python -m pytest`): dữ liệu tổng hợp có đáp án biết trước (lớp lạm phát, lớp ép điểm, lớp bị nâng điểm quá trình), hồi quy cho các lỗi đã sửa ở bản 1.0, tính chất toán học (đơn điệu, bị chặn, LOO), lưu/nạp artifact, chấm lớp mới online nhất quán với batch; nhóm `-m real_data` chạy trên dữ liệu BTC.
 
 **Đánh giá bán tổng hợp** (`neu-aip evaluate benchmark`): cấy 5 kịch bản bất thường × 3 cường độ vào các lớp thật đang bình thường, đo khả năng tìm lại (3 lần lặp × 8 lớp):
 
 | Bộ phát hiện | AUC TB | Tìm lại trong top 5% | Gắn cờ sai (lớp sạch) | Gắn cờ trên dữ liệu gốc |
 |---|---|---|---|---|
-| **Bản 2.0** | **0,764** | **32,4%** | **0,0%** | **0,9%** |
+| **Bản 2.0** | **0,768** | **32,4%** | **0,0%** | **0,9%** |
 | Bản 1.0 | 0,749 | 29,2% | 0,1% | 3,6% |
 | Z-score ngây thơ (đề bài gợi ý) | 0,668 | 22,4% | 0,0% | 2,3% |
 
-Bản 2.0 vượt trội ở *cho điểm đồng loạt* (AUC 0,95 so với 0,85 ở cường độ 0,5), *điểm không phản ánh năng lực* (0,79 vs 0,68) và *nâng điểm quá trình* (0,79 vs 0,60); **kém bản 1.0 ở dịch mức thuần chiều giảm** (0,63 vs 0,83 ở −1 điểm) — chi tiết và hướng xử lý ở tài liệu nghiên cứu, mục 5–6.
+Bản 2.0 vượt trội ở *cho điểm đồng loạt* (AUC 0,95 so với 0,85 ở cường độ 0,5), *điểm không phản ánh năng lực* (0,79 vs 0,68) và *nâng điểm quá trình* (0,79 vs 0,60); **kém bản 1.0 ở dịch mức thuần chiều giảm** (0,67 vs 0,83 ở −1 điểm; trước khi thêm tín hiệu "tỷ lệ A thấp bất thường" là 0,63) — chi tiết và hướng xử lý ở tài liệu nghiên cứu, mục 5–6.
 
 ---
 

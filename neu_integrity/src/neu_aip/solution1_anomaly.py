@@ -735,6 +735,10 @@ def score(
     out["s_a_rate_low"] = np.maximum(
         R("fail_rate_absolute", out["fail_rate"] - config.fail_rate_control),
         ramp_z(out["z_fail"]))
+    out["s_a_rate_deficit"] = (ramp_z(-out["z_a"]) if config.a_rate_deficit_signal
+                               else np.zeros(len(out)))
+    out["s_a_rate_low"] = np.maximum(out["s_a_rate_low"], out["s_a_rate_deficit"])
+    out = out.copy()   # gom khối bộ nhớ (tránh PerformanceWarning phân mảnh)
     out["s_a_rate"] = np.maximum(out["s_a_rate_high"], out["s_a_rate_low"])
     out["s_a_rate_stat"] = ramp_z(out["z_a"])
     out["s_decoupling"] = np.where(out["ability_corr_measurable"],
@@ -854,6 +858,8 @@ def _assign_labels(out: pd.DataFrame, config: cfg.AnomalyConfig) -> np.ndarray:
     # tỷ lệ trượt vượt kỳ vọng rõ rệt cùng chiều với mức điểm.
     sig = (p_lvl <= config.level_label_max_p) & (np.abs(y) >= config.level_label_min_dev)
     up = flagged & (y > 0) & (sig | (z_a >= config.direction_rate_z))
+    if config.a_rate_deficit_signal:
+        z_f = np.maximum(z_f, -z_a)
     down = flagged & (y < 0) & (sig | (z_f >= config.direction_rate_z))
     labels = np.full(len(out), LABEL_NORMAL, dtype=object)
     labels = np.where(flagged, LABEL_DISTRIBUTION, labels)
@@ -901,7 +907,10 @@ def _build_evidence(out: pd.DataFrame, config: cfg.AnomalyConfig) -> pd.Series:
         if r.s_a_rate_high >= th:
             p.append(f"tỷ lệ điểm A {100 * r.a_rate:.1f}% (kỳ vọng {100 * r.expected_a_rate:.1f}%, "
                      f"ngưỡng tham chiếu của đề bài {100 * config.a_rate_control:.0f}%)")
-        if r.s_a_rate_low >= th:
+        if getattr(r, "s_a_rate_deficit", 0.0) >= th:
+            p.append(f"tỷ lệ điểm A chỉ {100 * r.a_rate:.1f}% "
+                     f"(kỳ vọng {100 * r.expected_a_rate:.1f}%) — điểm bị chấm chặt hơn mặt bằng")
+        if r.s_a_rate_low >= th and r.fail_rate > r.expected_fail_rate:
             p.append(f"tỷ lệ không đạt {100 * r.fail_rate:.1f}% "
                      f"(kỳ vọng {100 * r.expected_fail_rate:.1f}%)")
         if r.s_decoupling >= th:

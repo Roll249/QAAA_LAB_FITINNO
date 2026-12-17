@@ -160,6 +160,10 @@ class AnomalyConfig:
     # Ngưỡng kiểm soát tỷ lệ điểm A (đề bài gợi ý 60%) - quy tắc nghiệp vụ tuyệt đối.
     a_rate_control: float = 0.60
     fail_rate_control: float = 0.30
+    #: Tín hiệu đối xứng của tỷ lệ A: tỷ lệ A THẤP hơn kỳ vọng có ý nghĩa (z_a âm) được
+    #: tính vào phía 'chấm chặt' (cùng với tỷ lệ trượt). Lớp bị chấm chặt thường không
+    #: tạo ra trượt hàng loạt (điểm TB 7,6 còn xa ngưỡng 4,5) mà làm tỷ lệ A sụt mạnh.
+    a_rate_deficit_signal: bool = True
     # Sigma coi là "quá nhỏ" (phân phối bị nén) - cờ cứng theo đúng ngôn ngữ đề bài.
     sigma_critical: float = 0.50
     sigma_critical_evidence: float = 0.85

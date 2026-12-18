@@ -8,3 +8,4 @@ dist/
 # Artifact mô hình sinh tự động (tái tạo bằng `neu-aip run`)
 data/processed/artifacts/
 docs/video/frames/
+docs/video/frames_full/

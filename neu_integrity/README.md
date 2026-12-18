@@ -287,7 +287,7 @@ Bản 2.0 vượt trội ở *cho điểm đồng loạt* (AUC 0,95 so với 0,8
 | Bản 2.0, sàn một tiêu chí cũ | 29,6% | 0,778 | 19,1% | 0,8% |
 | Z-score ngây thơ (TB lớp so với các lớp cũ cùng môn) | 13,2% | 0,679 | 30,2% | **7,9%** |
 
-Ở cùng tỷ lệ báo nhầm, hệ thống bắt được **gấp 2,6 lần** z-score; z-score chỉ đạt recall tương đương khi chấp nhận gắn cờ nhầm 7,9% lớp bình thường. Theo kịch bản (m = 1, cùng mức báo nhầm 2%): cho điểm đồng loạt 69% vs 16%, xáo trộn điểm 31% vs 0%, chấm chặt 27% vs 15%, chấm dễ 21% vs 14%, nâng điểm quá trình 10% vs 4%. Giới hạn: dịch cả lớp ±0,5 điểm nằm trong dao động bình thường giữa các lớp cùng môn (τ ≈ 0,43) — không phương pháp nào tách được (AUC 0,53–0,61). Số liệu: `outputs/tables/evaluation_new_class*.csv`; slide: `docs/slides/NEU_AIP_cham_lop_moi.pptx`.
+Ở cùng tỷ lệ báo nhầm, hệ thống bắt được **gấp 2,6 lần** z-score; z-score chỉ đạt recall tương đương khi chấp nhận gắn cờ nhầm 7,9% lớp bình thường. Theo kịch bản (m = 1, cùng mức báo nhầm 2%): cho điểm đồng loạt 69% vs 16%, xáo trộn điểm 31% vs 0%, chấm chặt 27% vs 15%, chấm dễ 21% vs 14%, nâng điểm quá trình 10% vs 4%. Giới hạn: dịch cả lớp ±0,5 điểm nằm trong dao động bình thường giữa các lớp cùng môn (τ ≈ 0,43) — không phương pháp nào tách được (AUC 0,53–0,61). Số liệu: `outputs/tables/evaluation_new_class*.csv`; bộ slide 10 trang: `docs/slides/NEU_AIP_v3.pptx`.
 
 ---
 

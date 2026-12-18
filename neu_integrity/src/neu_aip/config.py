@@ -252,6 +252,15 @@ class AnomalyConfig:
     single_criterion_weight: float = 0.55
     single_criterion_min_evidence: float = 0.60
     single_criterion_max_q: float = 1.0
+    #: Giới hạn kiểm soát (|z|) để MỘT tiêu chí tự nó đưa lớp vào danh sách gắn cờ:
+    #: |z| = 3,09 (giới hạn 99,8% của biểu đồ Shewhart) -> điểm sàn đúng bằng
+    #: ``score_flag``, tăng tuyến tính tới ``score_critical`` tại ``z_sat``.
+    #: Bản trước dùng sàn ``e * single_criterion_weight`` nên trên thực tế một tiêu chí
+    #: chỉ vượt 0,5 khi |z| >= 3,82 - trái với chính nguyên tắc Shewhart nêu ở trên.
+    #: Đánh giá "chấm lớp mới" (``neu_aip.evaluation new-class``): recall ở ngưỡng gắn
+    #: cờ 18% -> 32%, AUC không đổi, gắn cờ trên lớp mới nguyên bản 1,1% -> 1,4%.
+    #: ``None`` = cách cũ (để so sánh).
+    single_criterion_control_z: float | None = 3.09
     # Chiết khấu điểm cho lớp không đủ lực thống kê (n < min_class_size).
     low_power_discount: float = 0.50
     # Ngưỡng gán nhãn / báo cáo.

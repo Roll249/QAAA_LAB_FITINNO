@@ -841,7 +841,16 @@ def _weighted_score(out: pd.DataFrame, config: cfg.AnomalyConfig, has_comp: np.n
         sk = out[col].to_numpy(dtype="float64")
         qk = out[f"{k}_q"].fillna(1.0).to_numpy(dtype="float64")
         ok = (sk >= config.single_criterion_min_evidence) & (qk < config.single_criterion_max_q)
-        floor_score = np.maximum(floor_score, np.where(ok, sk * config.single_criterion_weight, 0))
+        zc = config.single_criterion_control_z
+        if zc is None:
+            fl = sk * config.single_criterion_weight
+        else:
+            # Shewhart: vượt giới hạn kiểm soát -> vào danh sách rà soát (>= score_flag).
+            s_ctrl = float(soft_ramp(np.array([zc]), config.z_knee, config.z_sat)[0])
+            ok = (sk >= s_ctrl - 1e-9) & (qk < config.single_criterion_max_q)
+            frac = np.clip((sk - s_ctrl) / max(1.0 - s_ctrl, 1e-9), 0.0, 1.0)
+            fl = config.score_flag + (config.score_critical - config.score_flag) * frac
+        floor_score = np.maximum(floor_score, np.where(ok, fl, 0))
     return np.maximum(combined, floor_score)
 
 

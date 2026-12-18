@@ -238,10 +238,10 @@ flowchart LR
 | Dòng lệch điểm thành phần (nghi nhập sai) | — | 73 (31 nghiêm trọng) trên 23.575 dòng đối chiếu được |
 | λ_SV / λ_lớp | 3 / 8 (đặt tay) | **1,63 / 1,30** (EM) |
 | Biến thiên nguyên nhân chung τ (mức điểm) | không mô hình hoá | **0,43** điểm (theo môn: 0,24–1,31) |
-| Lớp bị gắn cờ / CRITICAL | 28 / 7 | **7 / 1** (danh sách ngắn hơn, xếp hạng tốt hơn — mục 5) |
-| Lớp hiệu chỉnh / lượt điểm đổi | 54 / 1.764 | 13 / 396 |
-| REVIEW_REQUIRED (cao / thấp hơn dự báo) | 1.515 (355 / 1.160) | 1.447 (**723 / 724**), 6 ưu tiên CAO |
-| SV đổi xếp loại | 141 | 82 (`cross_cohort`: 762) |
+| Lớp bị gắn cờ / CRITICAL | 28 / 7 | **14 / 6** (danh sách ngắn hơn một nửa, xếp hạng tốt hơn — mục 5; trước khi sửa sàn một tiêu chí ở mục 5.1: 7 / 1) |
+| Lớp hiệu chỉnh / lượt điểm đổi | 54 / 1.764 | 19 / 575 |
+| REVIEW_REQUIRED (cao / thấp hơn dự báo) | 1.515 (355 / 1.160) | 1.447 (**723 / 724**), 10 ưu tiên CAO |
+| SV đổi xếp loại | 141 | 96 (`cross_cohort`: 765) |
 | Khởi động API | ~10 s (tính lại) | **0,07 s** (nạp artifact) |
 | Toàn bộ pipeline, cả hai chế độ | ~10 s (chạy 2 lần) | ~7 s (giai đoạn chung chạy 1 lần) |
 
@@ -272,9 +272,12 @@ cùng môn — cách đề bài gợi ý).
 
 | Bộ phát hiện | AUC TB | Tìm lại trong top 5% | Recall ở ngưỡng riêng | Gắn cờ sai (lớp sạch) | Gắn cờ trên dữ liệu gốc |
 |---|---|---|---|---|---|
-| **Bản 2.0** | **0,768** | **32,4%** | 18,9% | **0,0%** | **0,9%** |
+| **Bản 2.0** | **0,760** | **32,7%** | **28,5%** | 0,1% | **1,8%** |
+| Bản 2.0, sàn một tiêu chí cũ | 0,756 | 30,4% | 15,4% | 0,0% | 0,9% |
 | Bản 1.0 | 0,749 | 29,2% | 27,9% | 0,1% | 3,6% |
-| Z-score ngây thơ | 0,668 | 22,4% | 17,0% | 0,0% | 2,3% |
+| Z-score ngây thơ | 0,652 | 26,9% | 17,6% | 0,0% | 2,3% |
+
+*(Chạy lại 18/12/2026 với 3 lần × 8 lớp; hàng bản 1.0 giữ từ lần chạy trước. Bảng gốc trước khi sửa sàn: bản 2.0 AUC 0,768, top 5% 32,4%, recall 18,9%, gắn cờ gốc 0,9% — chênh với hàng "sàn cũ" ở trên là nhiễu do rút mẫu khác.)*
 
 AUC theo kịch bản (bản 2.0 / bản 1.0): cho điểm đồng loạt 0,95/0,85 (m = 0,5), 0,94/0,93, 0,98/0,97 ·
 xáo trộn điểm 0,79/0,68 · nâng điểm quá trình 0,53/0,53, 0,69/0,60, 0,79/0,60 · dịch mức tăng
@@ -313,6 +316,34 @@ Thời gian tăng **tuyến tính** theo n (×10 dữ liệu → ×8,9 thời gi
 
 ---
 
+### 5.1. Đánh giá "chấm lớp mới" — và một lỗi ngưỡng nó phát hiện ra
+
+Benchmark ở trên là **hồi tố**: lớp bị cấy vẫn nằm trong dữ liệu khớp mô hình, nên một phần bất thường bị
+hấp thụ vào năng lực SV và mặt bằng môn. Tính năng giá trị nhất về nghiệp vụ lại là **`POST /classes/score`**
+— chấm lớp *mới* bằng mô hình đã đóng băng. `neu-aip evaluate new-class` đo đúng kịch bản đó: rút ngẫu nhiên
+120 lớp (n ≥ 15) khỏi dữ liệu × 4 lần (480 lớp mới), khớp + hiệu chuẩn trên phần còn lại, rồi chấm các lớp
+rút ra qua đúng hàm của API (`scoring.score_classes_online`) — nguyên bản, và sau khi cấy 5 kịch bản × 3 cường
+độ (chỉ cấy vào lớp n ≥ 25 mà cả hai bộ phát hiện đều coi là bình thường). Thêm chỉ số **bắt được ở cùng tỷ lệ
+báo nhầm 2%** (ngưỡng = phân vị 98% điểm của lớp mới nguyên bản) để so sánh công bằng.
+
+| Bộ phát hiện | Cùng báo nhầm 2% | AUC | Ở ngưỡng riêng | Lớp mới nguyên bản bị gắn cờ |
+|---|---|---|---|---|
+| **Bản 2.0** | **34,4%** | **0,779** | **32,4%** | 1,5% |
+| Bản 2.0, sàn một tiêu chí cũ | 29,6% | 0,778 | 19,1% | 0,8% |
+| Z-score ngây thơ | 13,2% | 0,679 | 30,2% | 7,9% |
+
+**Lỗi ngưỡng được phát hiện.** Bản đầu của benchmark này cho AUC tốt nhưng recall ở ngưỡng gắn cờ chỉ 19%:
+một lớp dịch +1 điểm có |z_level| ≈ 3,5 vẫn không được gắn cờ. Nguyên nhân: sàn "một tiêu chí vượt giới hạn
+kiểm soát" là `e × 0,55` với `e = (|z| − 2)/2`, nên chỉ vượt 0,5 khi |z| ≥ 3,82 — trái với chính mô tả trong
+`config.py` (giới hạn Shewhart 3,09). Sửa: `single_criterion_control_z = 3,09` → |z| = 3,09 cho đúng điểm
+0,50, tăng tuyến tính tới 0,70 tại |z| = 4. Kết quả: recall ở ngưỡng 19% → 32% (lớp mới) và 15% → 29% (hồi
+tố); AUC không đổi; gắn cờ trên dữ liệu thật 7 → 14 lớp (1,8%, vẫn bằng một nửa bản 1.0). 7 lớp mới bị gắn cờ
+đều có bằng chứng rõ: L0511/L0715 (M018) tỷ lệ A 69%/66% so với kỳ vọng 18%/21%; L0513, L0503, L0133 σ chỉ
+0,4–0,5 lần kỳ vọng; L0534 điểm thi cao hơn điểm quá trình 2,6 điểm bất thường; L0070 lệch −1,03 điểm (z = −3,1).
+
+**Giới hạn.** Dịch cả lớp ±0,5 điểm nằm trong dao động bình thường giữa các lớp cùng môn (τ ≈ 0,43): AUC
+0,53–0,61 ở mọi bộ phát hiện — không phân biệt được bằng dữ liệu điểm. Số liệu: `outputs/tables/evaluation_new_class*.csv`, `evaluation_threshold_ablation.csv`.
+
 ## 6. Hạn chế và lộ trình
 
 | Ưu tiên | Hạng mục | Ghi chú |
@@ -330,7 +361,7 @@ Thời gian tăng **tuyến tính** theo n (×10 dữ liệu → ×8,9 thời gi
 
 ## 7. Việc đội cần làm
 
-1. **Số liệu thay đổi** so với báo cáo, video, slide bán kết (28 → 7 lớp gắn cờ, L0170: hạ 1,32 → 0,80, S00847 không còn đổi nhãn…). Cập nhật báo cáo, và **quay lại video demo** nếu dùng cho vòng sau.
+1. **Số liệu thay đổi** so với báo cáo, video, slide bán kết (28 → 14 lớp gắn cờ, L0170: hạ 1,32 → 1,11, S00847 không còn đổi nhãn…). Cập nhật báo cáo, và **quay lại video demo** nếu dùng cho vòng sau.
 2. **Dữ liệu BTC đang được commit trong git** (`data_raw/`, tệp zip). Điều kiện sử dụng ghi *"không chia sẻ ra ngoài phạm vi cuộc thi"* — nếu repo công khai, cân nhắc gỡ khỏi lịch sử git (thao tác phá huỷ — đội tự quyết định).
 3. Xoá `__pycache__` đang được theo dõi: `git rm -r --cached '**/__pycache__'` (đã thêm `.gitignore`).
 4. `data/processed/*.parquet` cũ không còn được dùng (thay bằng `data/processed/artifacts/`); có thể gỡ.

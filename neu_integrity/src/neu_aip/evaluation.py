@@ -28,6 +28,7 @@ quy mô dữ liệu lớn (n > 10^5)" của thang chấm.
 Chạy::
 
     python -m neu_aip.evaluation benchmark --reps 3
+    python -m neu_aip.evaluation new-class --reps 3   # chấm lớp mới (mô hình đóng băng)
     python -m neu_aip.evaluation scale --rows 100000 1000000
 """
 
@@ -227,6 +228,152 @@ def summarize(res: pd.DataFrame) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------
+# Chấm lớp mới: tách lớp ra khỏi lịch sử rồi chấm bằng mô hình đã đóng băng
+# --------------------------------------------------------------------------
+def _calibrate_history(hist_raw: pd.DataFrame, configs: dict[str, cfg.PipelineConfig]):
+    """Khớp mô hình năng lực MỘT lần trên dữ liệu lịch sử, hiệu chuẩn cho từng cấu hình."""
+    from .ability import bipartite_components
+
+    base = next(iter(configs.values()))
+    g = preprocess.build_grades(hist_raw, config=base)
+    cw = g[g["stratum"] == "COURSEWORK"].copy()
+    fit = ability.fit_ability_leniency(cw, config=base.ability)
+    st = s1.class_statistics(cw, fit, class_prof=preprocess.class_profile(cw),
+                             config=base.anomaly)
+    keep = dict(st.attrs)
+    st = st.merge(bipartite_components(cw), left_on=G.class_key, right_index=True, how="left")
+    st.attrs.update(keep)
+    calibs = {}
+    for name, conf in configs.items():
+        calib = s1.calibrate(st, config=conf.anomaly)
+        out = s1.score(st, calib, config=conf.anomaly, lambda_class=fit.lambda_class)
+        calibs[name] = s1.refine_tables_for_online(out, calib, conf.anomaly)
+    return fit, cw, calibs
+
+
+def _online_scores(new_raw: pd.DataFrame, fit, calib, conf: cfg.PipelineConfig) -> pd.Series:
+    from .scoring import score_classes_online
+
+    g = preprocess.build_grades(new_raw, config=conf, base_year=fit.base_year)
+    cw = g[g["stratum"] == "COURSEWORK"].copy()
+    return score_classes_online(cw, fit, calib, config=conf).set_index(G.class_key)[
+        "anomaly_score"]
+
+
+def _naive_online(new_raw: pd.DataFrame, hist_cw: pd.DataFrame) -> pd.Series:
+    """z-score ngây thơ cho lớp mới: TB lớp so với TB các lớp CŨ cùng môn."""
+    sc = hist_cw[hist_cw[G.is_scorable]]
+    cm = sc.groupby(G.class_key).agg(m=(G.score_10, "mean"), c=(G.course_id, "first"))
+    stat = cm.groupby("c")["m"].agg(["mean", "std", "size"])
+    g = preprocess.build_grades(new_raw)
+    s = g[(g["stratum"] == "COURSEWORK") & g[G.is_scorable]]
+    nm = s.groupby(G.class_key).agg(m=(G.score_10, "mean"), c=(G.course_id, "first"))
+    mu = nm["c"].map(stat["mean"]).fillna(cm["m"].mean())
+    sd = nm["c"].map(stat["std"])
+    sd = sd.where((sd > 1e-6) & nm["c"].map(stat["size"]).ge(3), cm["m"].std())
+    return ((nm["m"] - mu).abs() / sd / 4.0).clip(0, 1)
+
+
+def new_class_benchmark(
+    *,
+    raw: pd.DataFrame | None = None,
+    configs: dict[str, cfg.PipelineConfig] | None = None,
+    kinds: tuple[str, ...] = KINDS,
+    magnitudes: dict[str, tuple[float, ...]] | None = None,
+    reps: int = 3,
+    holdout: int = 120,
+    min_size: int = 25,
+    seed: int = 20261218,
+) -> pd.DataFrame:
+    """Đánh giá đúng kịch bản ``POST /classes/score``: lớp mới chưa từng có trong mô hình.
+
+    Mỗi lần: rút ngẫu nhiên ``holdout`` lớp (n >= 15, không phải đồ án) ra khỏi dữ
+    liệu, khớp + hiệu chuẩn mô hình trên phần còn lại (lịch sử), rồi chấm các lớp
+    rút ra như lớp mới nộp điểm - **nguyên bản** và **sau khi cấy** từng kịch bản.
+    Lớp chỉ được cấy nếu đủ lớn và cả hai bộ phát hiện đều coi là bình thường trên
+    dữ liệu gốc. Khác ``benchmark`` (hồi tố): lớp cấy không tham gia ước lượng năng
+    lực SV và mặt bằng môn, nên không tự "che" bất thường của chính nó.
+
+    Trả bảng dài: mỗi dòng là điểm của một lớp mới dưới một bộ phát hiện.
+    """
+    raw = io_layer.load_grades() if raw is None else raw
+    magnitudes = magnitudes or DEFAULT_MAGNITUDES
+    if configs is None:
+        fast = dataclasses.replace(cfg.DEFAULT_CONFIG.anomaly, mc_replicates=100)
+        configs = {
+            "he_thong_v2": dataclasses.replace(cfg.DEFAULT_CONFIG, anomaly=fast),
+            "he_thong_v2_nguong_cu": dataclasses.replace(cfg.DEFAULT_CONFIG, anomaly=(
+                dataclasses.replace(fast, single_criterion_control_z=None))),
+        }
+    rng = np.random.default_rng(seed)
+    first = next(iter(configs.values()))
+    base_m = model_detector(first)(raw)
+    base_z = naive_detector(raw)
+    sizes = raw[raw[G.score_10] > 0].groupby(G.class_id).size()
+    is_proj = raw.groupby(G.class_id)[G.is_project].first()
+    pool = [c for c in sizes.index if sizes[c] >= 15 and not is_proj.get(c, False)]
+    eligible = {c for c in pool if sizes[c] >= min_size and base_m.get(c, 0.0) < 0.3
+                and base_z.get(c, 0.0) < 0.3}
+    has_comp = set(raw.loc[raw[G.kttx].notna() & raw[G.final_exam].notna()
+                           & raw[G.weight_scheme].notna(), G.class_id])
+
+    rows: list[dict] = []
+
+    def add(scores: dict[str, pd.Series], classes: list[str], kind: str, mag: float, rep: int):
+        for det, sc in scores.items():
+            for c, v in sc.reindex(classes).fillna(0.0).items():
+                rows.append({"lan": rep, "kich_ban": kind, "cuong_do": mag, "bo_phat_hien": det,
+                             "class_id": c, "anomaly_score": float(v)})
+
+    for rep in range(reps):
+        hold = list(rng.choice(pool, size=min(holdout, len(pool)), replace=False))
+        hist, new = raw[~raw[G.class_id].isin(hold)], raw[raw[G.class_id].isin(hold)]
+        fit, hist_cw, calibs = _calibrate_history(hist, configs)
+
+        def detect(frame: pd.DataFrame) -> dict[str, pd.Series]:
+            out = {n: _online_scores(frame, fit, calibs[n], conf) for n, conf in configs.items()}
+            out["z_score_ngay_tho"] = _naive_online(frame, hist_cw)
+            return out
+
+        add(detect(new), hold, "nguyen_ban", 0.0, rep)
+        for kind in kinds:
+            targets = [c for c in hold if c in eligible
+                       and (kind != "process_inflation" or c in has_comp)]
+            for mag in magnitudes.get(kind, (1.0,)):
+                add(detect(inject(new, kind, mag, targets, rng)), targets, kind, mag, rep)
+        log.info("chấm lớp mới - lần %d: %d lớp mới, %d lớp cấy", rep, len(hold), len(targets))
+    return pd.DataFrame(rows)
+
+
+def summarize_new_class(scores: pd.DataFrame, *, flag: float = 0.5,
+                        false_alarm: float = 0.02) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(theo kịch bản, tổng hợp) từ bảng dài của ``new_class_benchmark``.
+
+    ``recall``: lớp cấy bị gắn cờ ở ngưỡng của chính bộ phát hiện (0,5).
+    ``recall_cung_bao_nham``: lớp cấy vượt ngưỡng mà ở đó đúng ``false_alarm`` lớp mới
+    nguyên bản bị báo - so sánh công bằng các bộ phát hiện ở CÙNG tỷ lệ báo nhầm.
+    ``auc``: lớp cấy so với mọi lớp mới nguyên bản.
+    """
+    clean = scores[scores["kich_ban"] == "nguyen_ban"]
+    inj = scores[scores["kich_ban"] != "nguyen_ban"]
+    neg = {d: g["anomaly_score"].to_numpy() for d, g in clean.groupby("bo_phat_hien")}
+    thr = {d: float(np.quantile(v, 1.0 - false_alarm)) for d, v in neg.items()}
+    rows = []
+    for (kind, mag, det), g in inj.groupby(["kich_ban", "cuong_do", "bo_phat_hien"]):
+        pos = g["anomaly_score"].to_numpy()
+        rows.append({"kich_ban": kind, "cuong_do": mag, "bo_phat_hien": det,
+                     "so_lop_cay": len(pos), "recall": float((pos >= flag).mean()),
+                     "recall_cung_bao_nham": float((pos > thr[det]).mean()),
+                     "auc": _auc(pos, neg[det])})
+    by = pd.DataFrame(rows)
+    tot = by.groupby("bo_phat_hien")[["recall", "recall_cung_bao_nham", "auc"]].mean()
+    tot["ty_le_gan_co_lop_moi_goc"] = pd.Series({d: float((v >= flag).mean())
+                                                 for d, v in neg.items()})
+    tot["so_lop_moi_goc"] = pd.Series({d: len(v) for d, v in neg.items()})
+    return by.round(3), tot.round(4).reset_index()
+
+
+# --------------------------------------------------------------------------
 # Kiểm thử quy mô
 # --------------------------------------------------------------------------
 def synthetic_raw(n_rows: int, *, seed: int = 7, class_size: int = 45,
@@ -298,6 +445,9 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("benchmark", help="cấy bất thường bán tổng hợp")
     b.add_argument("--reps", type=int, default=2)
     b.add_argument("--per-rep", type=int, default=8)
+    nc = sub.add_parser("new-class", help="chấm lớp mới: tách lớp khỏi lịch sử rồi cấy")
+    nc.add_argument("--reps", type=int, default=3)
+    nc.add_argument("--holdout", type=int, default=120)
     s = sub.add_parser("scale", help="kiểm thử quy mô trên dữ liệu tổng hợp")
     s.add_argument("--rows", type=int, nargs="+", default=[100_000, 300_000, 1_000_000])
     args = ap.parse_args(argv)
@@ -310,6 +460,15 @@ def main(argv: list[str] | None = None) -> int:
         res.to_csv(cfg.TABLE_DIR / "evaluation_injection_raw.csv", index=False, encoding="utf-8-sig")
         summ.to_csv(cfg.TABLE_DIR / "evaluation_injection.csv", index=False, encoding="utf-8-sig")
         print(summ.to_string(index=False))
+    elif args.cmd == "new-class":
+        sc = new_class_benchmark(reps=args.reps, holdout=args.holdout)
+        by, tot = summarize_new_class(sc)
+        sc.to_csv(cfg.TABLE_DIR / "evaluation_new_class_raw.csv", index=False, encoding="utf-8-sig")
+        by.to_csv(cfg.TABLE_DIR / "evaluation_new_class.csv", index=False, encoding="utf-8-sig")
+        tot.to_csv(cfg.TABLE_DIR / "evaluation_new_class_summary.csv", index=False,
+                   encoding="utf-8-sig")
+        print(by.to_string(index=False))
+        print(tot.to_string(index=False))
     else:
         res = scale_test(args.rows)
         res.to_csv(cfg.TABLE_DIR / "evaluation_scale.csv", index=False, encoding="utf-8-sig")

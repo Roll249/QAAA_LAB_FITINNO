@@ -1,0 +1,4 @@
+﻿bo_phat_hien,recall,recall_cung_bao_nham,auc,ty_le_gan_co_lop_moi_goc,so_lop_moi_goc
+he_thong_v2,0.3239,0.344,0.7789,0.0146,480
+he_thong_v2_nguong_cu,0.1906,0.2961,0.7776,0.0083,480
+z_score_ngay_tho,0.3021,0.132,0.6791,0.0792,480

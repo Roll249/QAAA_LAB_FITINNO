@@ -21,6 +21,7 @@ neu-aip run                  # 3 giải pháp × 2 chế độ, ~7 giây; lưu b
 neu-aip serve                # dashboard + Web API, nạp artifact trong < 0,1 giây
 neu-aip figures --both       # 10 biểu đồ cho báo cáo
 neu-aip evaluate benchmark   # đánh giá bằng cấy bất thường bán tổng hợp
+neu-aip evaluate new-class   # chấm lớp mới: tách lớp khỏi lịch sử, cấy bất thường, chấm bằng mô hình đóng băng
 neu-aip evaluate scale       # kiểm thử quy mô 10⁵ – 10⁶ lượt điểm
 neu-aip quality              # báo cáo chất lượng dữ liệu
 python -m pytest             # 100 kiểm thử
@@ -88,14 +89,16 @@ X(i,c) = μ + θ(i) + δ(c) + ε          δ(c) = β_năm + β_kỳ + β_môn + 
 - **`anomaly_probability`** — xác suất hậu nghiệm lớp là bất thường (1 − local FDR, Efron) trên bằng chứng kết hợp Cauchy (Liu & Xie 2020, hợp lệ dưới mọi cấu trúc phụ thuộc giữa các tiêu chí).
 - **`component_driver`** — lạm phát nằm ở **quá trình**, **thi**, hay **cả hai**: thông tin hành động được cho Khoa.
 - **`identification`** — cơ sở so sánh (*neo năng lực* / *nhóm tương đương*).
-- Đối chiếu chéo bằng **Isolation Forest + ECOD** (Li et al. 2022): Spearman 0,59 / 0,50; **7/7** lớp gắn cờ nằm trong top 10% đồng thuận ML.
+- Đối chiếu chéo bằng **Isolation Forest + ECOD** (Li et al. 2022): Spearman 0,60 / 0,50; **8/14** lớp gắn cờ nằm trong top 10% đồng thuận ML.
 
-**Kết quả:** 773 lớp được chấm · **7 lớp gắn cờ (0,9%)** · nhãn: 3 `HIGH_INFLATION`, 3 `UNUSUALLY_STEEP`, 1 `SUSPICIOUS_DISTRIBUTION`, 10 `INSUFFICIENT_DATA`.
+**Kết quả:** 773 lớp được chấm · **14 lớp gắn cờ (1,8%)**, 6 `CRITICAL` · nhãn: 6 `HIGH_INFLATION`, 3 `UNUSUALLY_STEEP`, 5 `SUSPICIOUS_DISTRIBUTION`, 10 `INSUFFICIENT_DATA`.
 
 > **L0170** (M057, 2025-2026, n = 50) — `HIGH_INFLATION`, xác suất hậu nghiệm 64%
 > *lệch mức +1,51 điểm so với kỳ vọng (môn, năm học, năng lực SV, các lớp khác cùng môn); σ = 0,21 so với kỳ vọng 0,92 (z = −4,75); tỷ lệ điểm A 100% (kỳ vọng 47,6%); 96% điểm ≥ 9,5 (kỳ vọng 17,5%); chỉ 8 giá trị điểm khác nhau trên 50 SV; **nguồn lệch: cả quá trình (+1,70) và thi (+1,84)**; so sánh dựa trên mặt bằng của chính môn qua các năm (giả định nhóm tương đương).*
 
-> **Vì sao chỉ 7 lớp (bản 1.0: 28)?** p-value của bản 1.0 quá tự tin — phương sai thống kê t là 10,4 thay vì 1, nên 44% số lớp "có ý nghĩa". Đánh giá bán tổng hợp (mục 9) cho thấy bản 2.0 **xếp hạng lớp bất thường tốt hơn** (AUC 0,768 so với 0,749) trong khi gắn cờ trên dữ liệu gốc **ít hơn 4 lần** (0,9% so với 3,6%).
+> **Vì sao 14 lớp (bản 1.0: 28)?** p-value của bản 1.0 quá tự tin — phương sai thống kê t là 10,4 thay vì 1, nên 44% số lớp "có ý nghĩa". Đánh giá bán tổng hợp (mục 9) cho thấy bản 2.0 **xếp hạng lớp bất thường tốt hơn** (AUC 0,760 so với 0,749) trong khi gắn cờ trên dữ liệu gốc **ít hơn một nửa** (1,8% so với 3,6%).
+>
+> **Sàn "một tiêu chí" đặt đúng giới hạn kiểm soát.** Một tiêu chí có |z| ≥ 3,09 (giới hạn 99,8% của biểu đồ Shewhart) tự nó đưa lớp vào danh sách rà soát (điểm sàn 0,50, tăng tới 0,70 tại |z| = 4). Bản trước dùng sàn `e × 0,55` nên thực tế phải tới |z| ≈ 3,82 — đánh giá *chấm lớp mới* (mục 9) phát hiện ra điều này: sửa xong, tỷ lệ bắt được ở ngưỡng gắn cờ tăng 19% → 32%, AUC không đổi, báo nhầm trên lớp mới 0,8% → 1,5%.
 
 ### Giải pháp 2 — Khắc phục và điều chỉnh điểm
 
@@ -116,9 +119,9 @@ Adjusted(i,c) = clip( X − γ(c)·r̂(c) + γ(c)·(k(c) − 1)·(X − μ(c)), 
 |---|---|
 | Điểm luôn trong [0; 10] | ✅ |
 | **Bảo toàn thứ hạng trong mọi lớp** | ✅ **0 cặp bị đảo** trên 774 lớp |
-| Lớp sạch không đổi điểm | ✅ 34.784 lượt giữ nguyên tuyệt đối |
+| Lớp sạch không đổi điểm | ✅ 34.538 lượt giữ nguyên tuyệt đối |
 
-Kết quả `within_cohort`: 13 lớp được hiệu chỉnh (6 hạ mức, 7 nâng mức), 396 lượt điểm thay đổi (1,15%). Ví dụ **L0170**: γ = 0,54, hạ mức 0,80, giãn σ ×1,81 → TB 9,79 → 8,99, σ 0,21 → 0,38, tỷ lệ A 100% → 84%.
+Kết quả `within_cohort`: 19 lớp được hiệu chỉnh (12 hạ mức, 7 nâng mức), 575 lượt điểm thay đổi (1,67%). Ví dụ **L0170**: γ = 0,75, hạ mức 1,11, giãn σ ×2,13 → TB 9,79 → 8,68, σ 0,21 → 0,44, tỷ lệ A 100% → 66%.
 
 > **Nguyên tắc nghiệp vụ.** Điều chỉnh điểm là **công cụ phân tích vĩ mô để Khoa tham khảo**, không phải lệnh hạ/nâng điểm cá nhân. Module **không bao giờ ghi đè** `score_10` — luôn xuất cột song song (*shadow grade*).
 
@@ -159,9 +162,9 @@ TCI(i) = Σ w(i,c)·GP4(Adjusted(i,c)) / Σ w(i,c)          w(i,c) = credits(c) 
 |---|---|---|
 | Triệt tiêu | chỉ bất thường của riêng lớp | thêm `β_năm + β_kỳ` |
 | Dùng khi | so sánh SV **cùng khoá** | xét học bổng / khen thưởng **giữa các khoá** |
-| Lớp bị tác động | 13 / 773 | 773 / 773 |
-| Lượt điểm thay đổi | 396 (1,15%) | 29.848 (86,6%) |
-| SV đổi xếp loại | 82 (2,2%) | **762 (20,5%)** |
+| Lớp bị tác động | 19 / 773 | 773 / 773 |
+| Lượt điểm thay đổi | 575 (1,67%) | 29.892 (86,7%) |
+| SV đổi xếp loại | 96 (2,6%) | **765 (20,5%)** |
 
 Chế độ `cross_cohort` trả lời mục tiêu *"duy trì công bằng giữa các khoá"*: GPA danh nghĩa tăng gần đơn điệu K58 → K65; sau hiệu chỉnh liên khoá, chênh lệch giữa khoá cao nhất và thấp nhất (khoá ≥ 20 SV) thu hẹp **0,92 → 0,69**.
 
@@ -204,7 +207,8 @@ Khởi động **nạp artifact** (mô hình + bảng kết quả, có dấu vâ
 |---|---|
 | `GET /api/v1/summary` · `/distribution` · `/gpa-histogram` | Số liệu tổng quan, phân phối trước/sau |
 | `GET /api/v1/anomalies` · `/anomalies/{class_id}` | Xếp hạng lớp nghi vấn; chi tiết mọi tiêu chí, kế hoạch hiệu chỉnh, điểm thành phần |
-| **`POST /api/v1/classes/score`** | **Chấm bất thường cho một lớp mới** (lúc giảng viên nộp điểm) bằng mô hình đã hiệu chuẩn |
+| **`POST /api/v1/classes/score`** | **Chấm bất thường cho một lớp mới** (lúc giảng viên nộp điểm) bằng mô hình đã hiệu chuẩn — kết luận, bằng chứng, điểm đề xuất trong ~0,3 s |
+| `GET /api/v1/classes/demo-candidates` · `/classes/{class_id}/payload` | Lớp bình thường làm bảng điểm mẫu; bảng điểm của một lớp đúng định dạng `/classes/score` (để thử/demo) |
 | `GET /api/v1/adjustment-plan` | Kế hoạch hiệu chỉnh cấp lớp để Khoa phê duyệt |
 | `GET /api/v1/review-required` | Lượt điểm ngoài khoảng dự báo, kèm điểm đề xuất và mức ưu tiên |
 | `GET /api/v1/students` · `/students/{id}` | Phân loại SV; báo cáo chẩn đoán Explainable AI |
@@ -225,7 +229,7 @@ Trả về TCI, khoảng tin cậy, **xác suất từng mức**, nhãn, mức r
 
 ## 7. Dashboard
 
-Trang đơn tại `/`, **không phụ thuộc CDN** — mọi biểu đồ vẽ bằng SVG tự sinh. 5 tab: **Tổng quan** · **Lớp bất thường** (lọc, xác suất bất thường, nguồn lệch, bằng chứng) · **Hiệu chỉnh điểm** · **Năng lực thực chất** (báo cáo chẩn đoán, xác suất mức, KTC thứ hạng) · **API phân loại**.
+Trang đơn tại `/`, **không phụ thuộc CDN** — mọi biểu đồ vẽ bằng SVG tự sinh. 6 tab: **Tổng quan** · **Lớp bất thường** (lọc, xác suất bất thường, nguồn lệch, bằng chứng) · **Hiệu chỉnh điểm** · **Năng lực thực chất** (báo cáo chẩn đoán, xác suất mức, KTC thứ hạng) · **★ Chấm lớp mới** (chọn bảng điểm mẫu, cấy một kiểu bất thường với cường độ tuỳ chọn, nộp qua `/classes/score` và xem kết luận, bằng chứng từng tiêu chí, phân phối điểm nộp vs đề xuất — chữ lớn để trình chiếu/quay video) · **API phân loại**.
 
 ---
 
@@ -269,11 +273,21 @@ Nguyên tắc: **mọi hằng số ảnh hưởng tới kết quả nằm trong 
 
 | Bộ phát hiện | AUC TB | Tìm lại trong top 5% | Gắn cờ sai (lớp sạch) | Gắn cờ trên dữ liệu gốc |
 |---|---|---|---|---|
-| **Bản 2.0** | **0,768** | **32,4%** | **0,0%** | **0,9%** |
+| **Bản 2.0** | **0,760** | **32,7%** | 0,1% | **1,8%** |
 | Bản 1.0 | 0,749 | 29,2% | 0,1% | 3,6% |
-| Z-score ngây thơ (đề bài gợi ý) | 0,668 | 22,4% | 0,0% | 2,3% |
+| Z-score ngây thơ (đề bài gợi ý) | 0,652 | 26,9% | 0,0% | 2,3% |
 
-Bản 2.0 vượt trội ở *cho điểm đồng loạt* (AUC 0,95 so với 0,85 ở cường độ 0,5), *điểm không phản ánh năng lực* (0,79 vs 0,68) và *nâng điểm quá trình* (0,79 vs 0,60); **kém bản 1.0 ở dịch mức thuần chiều giảm** (0,67 vs 0,83 ở −1 điểm; trước khi thêm tín hiệu "tỷ lệ A thấp bất thường" là 0,63) — chi tiết và hướng xử lý ở tài liệu nghiên cứu, mục 5–6.
+Bản 2.0 vượt trội ở *cho điểm đồng loạt* (AUC 0,95 so với 0,85 ở cường độ 0,5), *điểm không phản ánh năng lực* (0,73 vs 0,68) và *nâng điểm quá trình* (0,79 vs 0,60); **kém bản 1.0 ở dịch mức thuần chiều giảm** (0,76 vs 0,83 ở −1 điểm) — chi tiết và hướng xử lý ở tài liệu nghiên cứu, mục 5–6. (Hàng bản 1.0 lấy từ lần chạy trước; hai hàng còn lại chạy lại với cấu hình hiện tại.)
+
+**Đánh giá "chấm lớp mới"** (`neu-aip evaluate new-class`) — đúng kịch bản của `POST /classes/score`: rút ngẫu nhiên 120 lớp khỏi dữ liệu (4 lần, 480 lớp mới), khớp và hiệu chuẩn mô hình trên phần còn lại, rồi chấm các lớp rút ra như lớp mới nộp điểm — nguyên bản và sau khi cấy 5 kịch bản × 3 cường độ. Lớp cấy **không** tham gia ước lượng năng lực SV hay mặt bằng môn, nên không tự "che" bất thường của mình.
+
+| Bộ phát hiện | Bắt được ở cùng tỷ lệ báo nhầm 2% | AUC | Bắt được ở ngưỡng riêng | Lớp mới nguyên bản bị gắn cờ |
+|---|---|---|---|---|
+| **Bản 2.0** | **34,4%** | **0,779** | **32,4%** | 1,5% |
+| Bản 2.0, sàn một tiêu chí cũ | 29,6% | 0,778 | 19,1% | 0,8% |
+| Z-score ngây thơ (TB lớp so với các lớp cũ cùng môn) | 13,2% | 0,679 | 30,2% | **7,9%** |
+
+Ở cùng tỷ lệ báo nhầm, hệ thống bắt được **gấp 2,6 lần** z-score; z-score chỉ đạt recall tương đương khi chấp nhận gắn cờ nhầm 7,9% lớp bình thường. Theo kịch bản (m = 1, cùng mức báo nhầm 2%): cho điểm đồng loạt 69% vs 16%, xáo trộn điểm 31% vs 0%, chấm chặt 27% vs 15%, chấm dễ 21% vs 14%, nâng điểm quá trình 10% vs 4%. Giới hạn: dịch cả lớp ±0,5 điểm nằm trong dao động bình thường giữa các lớp cùng môn (τ ≈ 0,43) — không phương pháp nào tách được (AUC 0,53–0,61). Số liệu: `outputs/tables/evaluation_new_class*.csv`; slide: `docs/slides/NEU_AIP_cham_lop_moi.pptx`.
 
 ---
 

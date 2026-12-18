@@ -347,6 +347,42 @@ def score_class(req: NewClassRequest) -> dict[str, Any]:
         raise HTTPException(422, str(exc)) from exc
 
 
+@app.get("/api/v1/classes/demo-candidates", tags=["Giải pháp 1 - Phát hiện bất thường"])
+def demo_candidates(mode: ModeQ = "within_cohort", limit: int = Query(12, ge=1, le=50)
+                    ) -> dict[str, Any]:
+    """Lớp bình thường, đủ lớn, có điểm thành phần - làm "bảng điểm mẫu" cho demo chấm lớp mới."""
+    an = STORE.get(mode).anomalies
+    ok = an[(an["anomaly_label"] == "NORMAL") & (an["n"] >= 35) & (an["anomaly_score"] < 0.15)
+            & an["mean_score"].between(6.8, 8.4) & (an["n_components"].fillna(0) >= 20)]
+    ok = ok.sort_values("n", ascending=False).head(limit)
+    cols = ["class_key", "course_id", "academic_year", "semester", "n", "mean_score", "sd_score",
+            "a_rate", "anomaly_score"]
+    return {"items": _clean(ok[cols].to_dict(orient="records"))}
+
+
+@app.get("/api/v1/classes/{class_id}/payload", tags=["Giải pháp 1 - Phát hiện bất thường"])
+def class_payload(class_id: str, mode: ModeQ = "within_cohort") -> dict[str, Any]:
+    """Bảng điểm của một lớp có sẵn, đúng định dạng ``POST /classes/score`` (để thử/demo)."""
+    g = STORE.get(mode).grades
+    rows = g[(g[G.class_key] == class_id) & g[G.score_10].notna()]
+    if rows.empty:
+        raise HTTPException(404, f"Không có lớp học phần {class_id}")
+    f = rows.iloc[0]
+    rec = lambda r: {  # noqa: E731
+        "student_id": str(r[G.student_id]), "score_10": _f(r[G.score_10]),
+        "cc": _f(r[G.cc]), "kttx": _f(r[G.kttx]), "final_exam": _f(r[G.final_exam]),
+        "cohort": None if pd.isna(r[G.cohort]) else str(r[G.cohort]),
+        "faculty": None if pd.isna(r[G.faculty]) else str(r[G.faculty])}
+    return {
+        "class_id": class_id, "academic_year": str(f[G.academic_year]),
+        "semester": int(f[G.semester]), "course_id": str(f[G.course_id]),
+        "course_group": None if pd.isna(f[G.course_group]) else str(f[G.course_group]),
+        "credits": float(f[G.credits]),
+        "weight_scheme": None if pd.isna(f[G.weight_scheme]) else str(f[G.weight_scheme]),
+        "mode": mode, "records": [rec(r) for _, r in rows.iterrows()],
+    }
+
+
 # --------------------------------------------------------------------------
 # Giải pháp 2
 # --------------------------------------------------------------------------

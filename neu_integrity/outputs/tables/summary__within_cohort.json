@@ -1,13 +1,13 @@
 {
   "che_do_hieu_chinh": "within_cohort",
   "phien_ban": "2.0.0",
-  "thoi_gian_chay_giay": 5.93,
+  "thoi_gian_chay_giay": 10.81,
   "thoi_gian_tung_giai_doan": {
-    "nap_va_tien_xu_ly": 0.219,
-    "mo_hinh_nang_luc": 0.268,
-    "giai_phap_1": 4.605,
-    "giai_phap_2": 0.214,
-    "giai_phap_3": 0.625
+    "nap_va_tien_xu_ly": 0.284,
+    "mo_hinh_nang_luc": 0.342,
+    "giai_phap_1": 9.015,
+    "giai_phap_2": 0.344,
+    "giai_phap_3": 0.827
   },
   "du_lieu": {
     "tong_luot_diem": 38342,
@@ -73,47 +73,48 @@
   },
   "giai_phap_1": {
     "so_lop_cham_diem": 773,
-    "so_lop_gan_co": 7,
-    "ty_le_gan_co_pct": 0.91,
-    "so_lop_critical": 1,
+    "so_lop_gan_co": 14,
+    "ty_le_gan_co_pct": 1.81,
+    "so_lop_critical": 6,
     "phan_bo_nhan": {
-      "NORMAL": 756,
+      "NORMAL": 749,
       "INSUFFICIENT_DATA": 10,
-      "UNUSUALLY_STEEP": 3,
-      "HIGH_INFLATION": 3,
-      "SUSPICIOUS_DISTRIBUTION": 1
+      "HIGH_INFLATION": 6,
+      "SUSPICIOUS_DISTRIBUTION": 5,
+      "UNUSUALLY_STEEP": 3
     },
     "diem_bat_thuong_cao_nhat": 0.8219,
     "kich_hoat_mot_tieu_chi": {
-      "dispersion": 4,
-      "a_rate": 2,
-      "shape": 1
+      "dispersion": 7,
+      "a_rate": 4,
+      "shape": 2,
+      "component": 1
     },
     "tau_nguyen_nhan_chung_muc_diem": 0.428,
     "tau_nguyen_nhan_chung_log_sigma": 0.2228,
     "so_lop_lech_qua_trinh_thi_z3": 1,
-    "tuong_quan_spearman_voi_isolation_forest": 0.588,
-    "tuong_quan_spearman_voi_ecod": 0.5032,
+    "tuong_quan_spearman_voi_isolation_forest": 0.597,
+    "tuong_quan_spearman_voi_ecod": 0.5027,
     "dong_thuan_ml": {
-      "flagged": 7,
-      "in_ml_top": 7
+      "flagged": 14,
+      "in_ml_top": 8
     }
   },
   "giai_phap_2": {
-    "so_lop_hieu_chinh": 13,
-    "so_lop_ha_muc": 6,
+    "so_lop_hieu_chinh": 19,
+    "so_lop_ha_muc": 12,
     "so_lop_nang_muc": 7,
-    "so_lop_gian_lai_sigma": 6,
+    "so_lop_gian_lai_sigma": 11,
     "so_lop_cham_tran_bien_do": 2,
-    "luot_diem_thay_doi": 396,
-    "ty_le_luot_thay_doi_pct": 1.15,
+    "luot_diem_thay_doi": 575,
+    "ty_le_luot_thay_doi_pct": 1.67,
     "diem_tb_goc": 7.7628,
-    "diem_tb_hieu_chinh": 7.7642,
+    "diem_tb_hieu_chinh": 7.7607,
     "bien_do_dich_lon_nhat": 2.01,
     "so_luot_review_required": 1447,
     "review_cao_hon_du_bao": 723,
     "review_thap_hon_du_bao": 724,
-    "review_uu_tien_cao": 6,
+    "review_uu_tien_cao": 10,
     "phan_vi_conformal": [
       -2.72,
       2.016
@@ -125,7 +126,7 @@
       "so_lop_kiem_thu_thu_hang": 774,
       "spearman_nho_nhat_co_gia_tri_bang_nhau": 1.0,
       "lop_sach_khong_doi_diem": true,
-      "so_luot_lop_sach": 34784,
+      "so_luot_lop_sach": 34538,
       "bien_do_dich_lon_nhat": 2.5
     }
   },
@@ -133,11 +134,11 @@
     "so_sinh_vien": 4985,
     "so_sinh_vien_xep_loai_duoc": 3725,
     "so_sinh_vien_unrated": 1260,
-    "tci_trung_binh": 3.1953,
+    "tci_trung_binh": 3.1933,
     "gpa_danh_nghia_trung_binh": 3.1957,
-    "chenh_tci_gpa": -0.0004,
-    "so_sinh_vien_doi_nhan": 79,
-    "ty_le_doi_nhan_pct": 2.12,
+    "chenh_tci_gpa": -0.0024,
+    "so_sinh_vien_doi_nhan": 96,
+    "ty_le_doi_nhan_pct": 2.58,
     "phan_bo_tang_tin_cay": {
       "LOW": 2401,
       "HIGH": 1383,
@@ -148,65 +149,65 @@
       "LOW": 2.37,
       "MEDIUM": 2.33
     },
-    "xac_suat_nhan_trung_vi": 0.551,
-    "do_rong_khoang_thu_hang_trung_vi": 2165.0,
-    "sigma_trong_sinh_vien_gp4": 0.7678,
+    "xac_suat_nhan_trung_vi": 0.5515,
+    "do_rong_khoang_thu_hang_trung_vi": 2188.5,
+    "sigma_trong_sinh_vien_gp4": 0.7674,
     "phan_phoi_truoc_sau": [
       {
         "band": "Advanced",
         "truoc_n": 1103,
-        "sau_n": 1097,
+        "sau_n": 1088,
         "truoc_pct": 29.61,
-        "sau_pct": 29.45,
-        "chenh_n": -6,
-        "chenh_pct": -0.16
+        "sau_pct": 29.21,
+        "chenh_n": -15,
+        "chenh_pct": -0.4
       },
       {
         "band": "Proficient",
         "truoc_n": 1106,
-        "sau_n": 1093,
+        "sau_n": 1096,
         "truoc_pct": 29.69,
-        "sau_pct": 29.34,
-        "chenh_n": -13,
-        "chenh_pct": -0.35
+        "sau_pct": 29.42,
+        "chenh_n": -10,
+        "chenh_pct": -0.27
       },
       {
         "band": "Intermediate",
         "truoc_n": 1054,
-        "sau_n": 1035,
+        "sau_n": 1039,
         "truoc_pct": 28.3,
-        "sau_pct": 27.79,
-        "chenh_n": -19,
-        "chenh_pct": -0.51
+        "sau_pct": 27.89,
+        "chenh_n": -15,
+        "chenh_pct": -0.41
       },
       {
         "band": "At-Risk",
         "truoc_n": 462,
-        "sau_n": 500,
+        "sau_n": 502,
         "truoc_pct": 12.4,
-        "sau_pct": 13.42,
-        "chenh_n": 38,
-        "chenh_pct": 1.02
+        "sau_pct": 13.48,
+        "chenh_n": 40,
+        "chenh_pct": 1.08
       }
     ],
     "ma_tran_chuyen_nhan": {
       "Advanced": {
-        "Advanced": 1094,
-        "Proficient": 9,
+        "Advanced": 1085,
+        "Proficient": 18,
         "Intermediate": 0,
         "At-Risk": 0
       },
       "Proficient": {
         "Advanced": 3,
-        "Proficient": 1081,
-        "Intermediate": 22,
+        "Proficient": 1075,
+        "Intermediate": 28,
         "At-Risk": 0
       },
       "Intermediate": {
         "Advanced": 0,
         "Proficient": 3,
-        "Intermediate": 1011,
-        "At-Risk": 40
+        "Intermediate": 1009,
+        "At-Risk": 42
       },
       "At-Risk": {
         "Advanced": 0,
@@ -220,23 +221,23 @@
     {
       "academic_year": "2019-2020",
       "diem_goc": 6.9945,
-      "diem_hieu_chinh": 6.9919,
+      "diem_hieu_chinh": 6.9764,
       "n": 3630,
-      "chenh": -0.0026
+      "chenh": -0.0181
     },
     {
       "academic_year": "2020-2021",
       "diem_goc": 7.5054,
-      "diem_hieu_chinh": 7.5067,
+      "diem_hieu_chinh": 7.5061,
       "n": 4607,
-      "chenh": 0.0013
+      "chenh": 0.0007
     },
     {
       "academic_year": "2021-2022",
       "diem_goc": 7.8918,
-      "diem_hieu_chinh": 7.8894,
+      "diem_hieu_chinh": 7.8852,
       "n": 4874,
-      "chenh": -0.0024
+      "chenh": -0.0066
     },
     {
       "academic_year": "2022-2023",
@@ -255,16 +256,16 @@
     {
       "academic_year": "2024-2025",
       "diem_goc": 7.9602,
-      "diem_hieu_chinh": 7.9604,
+      "diem_hieu_chinh": 7.9589,
       "n": 5456,
-      "chenh": 0.0002
+      "chenh": -0.0014
     },
     {
       "academic_year": "2025-2026",
       "diem_goc": 8.1378,
-      "diem_hieu_chinh": 8.1418,
+      "diem_hieu_chinh": 8.1362,
       "n": 6178,
-      "chenh": 0.0039
+      "chenh": -0.0016
     }
   ],
   "tac_dong_theo_khoa": [
@@ -286,29 +287,29 @@
       "cohort": "K58",
       "n": 70,
       "gpa_danh_nghia": 2.6515,
-      "tci": 2.6504,
-      "chenh": -0.0011
+      "tci": 2.65,
+      "chenh": -0.0015
     },
     {
       "cohort": "K59",
       "n": 94,
       "gpa_danh_nghia": 2.5593,
-      "tci": 2.5545,
-      "chenh": -0.0048
+      "tci": 2.554,
+      "chenh": -0.0053
     },
     {
       "cohort": "K60",
       "n": 330,
       "gpa_danh_nghia": 3.0734,
-      "tci": 3.0678,
-      "chenh": -0.0056
+      "tci": 3.0512,
+      "chenh": -0.0222
     },
     {
       "cohort": "K61",
       "n": 479,
       "gpa_danh_nghia": 3.0095,
-      "tci": 3.0117,
-      "chenh": 0.0022
+      "tci": 3.0111,
+      "chenh": 0.0016
     },
     {
       "cohort": "K62",
@@ -322,7 +323,7 @@
       "n": 458,
       "gpa_danh_nghia": 3.1959,
       "tci": 3.1963,
-      "chenh": 0.0004
+      "chenh": 0.0003
     },
     {
       "cohort": "K64",
@@ -335,15 +336,15 @@
       "cohort": "K65",
       "n": 518,
       "gpa_danh_nghia": 3.4804,
-      "tci": 3.4748,
-      "chenh": -0.0055
+      "tci": 3.474,
+      "chenh": -0.0064
     },
     {
       "cohort": "K66",
       "n": 466,
       "gpa_danh_nghia": 3.3845,
-      "tci": 3.3829,
-      "chenh": -0.0017
+      "tci": 3.3802,
+      "chenh": -0.0043
     },
     {
       "cohort": "K67",
@@ -452,6 +453,7 @@
       "single_criterion_weight": 0.55,
       "single_criterion_min_evidence": 0.6,
       "single_criterion_max_q": 1.0,
+      "single_criterion_control_z": 3.09,
       "low_power_discount": 0.5,
       "score_flag": 0.5,
       "score_critical": 0.7,
@@ -494,5 +496,5 @@
       "rank_intervals": true
     }
   },
-  "dau_van_tay_cau_hinh": "44e3ade9c4a4cbdb"
+  "dau_van_tay_cau_hinh": "ee2e6d6488f6369f"
 }

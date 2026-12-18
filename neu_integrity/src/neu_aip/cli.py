@@ -4,7 +4,8 @@ Ví dụ::
 
     neu-aip run                         # chạy pipeline (2 chế độ), lưu bảng + artifact
     neu-aip serve --port 8000           # Web API + dashboard (nạp artifact, < 1 s)
-    neu-aip evaluate benchmark --reps 3 # cấy bất thường bán tổng hợp
+    neu-aip evaluate benchmark --reps 3 # cấy bất thường bán tổng hợp (hồi tố)
+    neu-aip evaluate new-class --reps 3 # chấm lớp mới bằng mô hình đóng băng
     neu-aip evaluate scale --rows 100000 1000000
     neu-aip figures --both              # sinh 10 biểu đồ cho báo cáo
     neu-aip quality                     # in báo cáo chất lượng dữ liệu

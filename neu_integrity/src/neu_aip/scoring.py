@@ -164,6 +164,36 @@ def build_class_frame(payload: dict[str, Any]) -> pd.DataFrame:
     return df[list(GRADES_COLUMNS.values())]
 
 
+def score_classes_online(
+    cw: pd.DataFrame,
+    fit,
+    calib: s1.AnomalyCalibration,
+    *,
+    config: cfg.PipelineConfig | None = None,
+) -> pd.DataFrame:
+    """Chấm Giải pháp 1 cho các lớp MỚI bằng mô hình đã hiệu chuẩn (đã đóng băng).
+
+    ``cw``: các lượt học phần lớp (đã qua ``preprocess.build_grades`` với
+    ``base_year`` của mô hình). Mỗi lớp được chấm độc lập: năng lực SV lấy từ
+    dữ liệu lịch sử (``theta_source="fit"``), mặt bằng của môn tra bảng hiệu chuẩn -
+    lớp mới không tham gia ước lượng chính nó. Dùng chung cho ``POST /classes/score``
+    và cho đánh giá "chấm lớp mới" (``neu_aip.evaluation new-class``).
+    """
+    config = config or cfg.DEFAULT_CONFIG
+    prof = preprocess.class_profile(cw)
+    st = s1.class_statistics(cw, fit, calib=calib, class_prof=prof, config=config.anomaly,
+                             theta_source="fit")
+    sc = cw[cw[G.is_scorable]]
+    share = (sc[G.student_id].map(fit.student_n).fillna(0).gt(0)
+             .groupby(sc[G.class_key]).mean())
+    st["anchor_share"] = st[G.class_key].map(share).astype("float64").fillna(0.0)
+    st["identification"] = np.where(st["anchor_share"] >= 0.2, "NEO_NANG_LUC",
+                                    "NHOM_TUONG_DUONG")
+    st["in_main_component"] = st["anchor_share"] > 0
+    return s1.score(st, calib, config=config.anomaly, lambda_class=fit.lambda_class,
+                    loo_offsets=False)
+
+
 def score_new_class(
     payload: dict[str, Any],
     result,
@@ -189,16 +219,8 @@ def score_new_class(
     if cw.empty or not cw[G.is_scorable].any():
         raise ValueError("Lớp không có lượt điểm hợp lệ (đồ án/khoá luận hoặc toàn điểm 0).")
 
-    prof = preprocess.class_profile(cw)
-    st = s1.class_statistics(cw, fit, calib=calib, class_prof=prof, config=config.anomaly,
-                             theta_source="fit")
-    known_share = float(cw.loc[cw[G.is_scorable], G.student_id].map(fit.student_n)
-                        .fillna(0).gt(0).mean())
-    st["anchor_share"] = known_share
-    st["identification"] = "NEO_NANG_LUC" if known_share >= 0.2 else "NHOM_TUONG_DUONG"
-    st["in_main_component"] = known_share > 0
-    out = s1.score(st, calib, config=config.anomaly, lambda_class=fit.lambda_class,
-                   loo_offsets=False)
+    out = score_classes_online(cw, fit, calib, config=config)
+    known_share = float(out["anchor_share"].iloc[0])
 
     rem = dataclasses.replace(config.remediation, temporal_mode=temporal_mode)
     plan = s2.build_class_adjustment_plan(out, fit=fit, config=rem)

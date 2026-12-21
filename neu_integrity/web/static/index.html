@@ -58,7 +58,7 @@
   td.num{text-align:right;font-variant-numeric:tabular-nums}
   .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;
     font-weight:650;color:#fff;white-space:nowrap}
-  .ev{white-space:normal;min-width:300px;max-width:520px;color:var(--muted);font-size:11.5px}
+  .ev{white-space:normal;min-width:480px;max-width:640px;color:var(--muted);font-size:11.5px}
   .bar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;min-width:54px}
   .bar>i{display:block;height:100%;background:var(--brand)}
   svg{display:block;width:100%;height:auto;overflow:visible}
@@ -73,7 +73,24 @@
   pre{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:11px;
     overflow-x:auto;font-size:11.5px;margin:8px 0 0}
   .err{color:var(--atrisk);font-weight:600}
-  @media (max-width:560px){ .kpi .v{font-size:21px} }
+  /* Tab "Chấm lớp mới": chữ lớn để quay video / trình chiếu */
+  #p-newclass{font-size:16px}
+  #p-newclass h2{font-size:20px}
+  #p-newclass .kpi .v{font-size:40px}
+  #p-newclass .kpi .l{font-size:13px}
+  #p-newclass .kpi .n{font-size:13.5px}
+  #p-newclass select,#p-newclass button,#p-newclass input{font-size:16px;padding:10px 14px}
+  #p-newclass table{font-size:15px;min-width:0}
+  #p-newclass th{font-size:13px}
+  .flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;margin:4px 0 14px}
+  .flow b{background:var(--brand-soft);color:var(--brand);padding:6px 12px;border-radius:8px}
+  .evbig{font-size:17px;line-height:1.55;background:var(--brand-soft);border-left:4px solid var(--brand);
+    padding:14px 16px;border-radius:0 9px 9px 0;margin-top:14px}
+  .crit{display:grid;grid-template-columns:170px 1fr 56px;gap:8px 12px;align-items:center;font-size:15px}
+  .crit .bar{height:14px}
+  .tab.star{color:var(--brand)}
+  @media (max-width:560px){ .kpi .v{font-size:21px} #p-newclass .kpi .v{font-size:30px}
+    .crit{grid-template-columns:120px 1fr 48px} }
 </style>
 </head>
 <body>
@@ -103,6 +120,7 @@
     <div class="tab" role="tab" data-panel="p-anomaly" aria-selected="false" tabindex="0">1 · Lớp bất thường</div>
     <div class="tab" role="tab" data-panel="p-plan" aria-selected="false" tabindex="0">2 · Hiệu chỉnh điểm</div>
     <div class="tab" role="tab" data-panel="p-students" aria-selected="false" tabindex="0">3 · Năng lực thực chất</div>
+    <div class="tab star" role="tab" data-panel="p-newclass" aria-selected="false" tabindex="0">★ Chấm lớp mới</div>
     <div class="tab" role="tab" data-panel="p-classify" aria-selected="false" tabindex="0">API phân loại</div>
   </div>
 
@@ -175,11 +193,13 @@
       <p class="muted" id="anom-count"></p>
       <div class="scroll" id="tbl-anomaly"></div>
       <div class="note">
-        <b>Anomaly Score</b> hợp nhất 5 tín hiệu: lệch mức so với mặt bằng của chính môn
-        (<code>level</code>), nén/giãn độ phân tán (<code>dispersion</code>), cơ cấu điểm hai
-        đầu (<code>a_rate</code>), bất tương quan với năng lực nền tảng (<code>decoupling</code>),
-        biến dạng phân phối (<code>shape</code>). Mỗi lớp đều có cột <i>Bằng chứng</i> truy ngược
-        được về số liệu gốc. <code>q_BH</code> là p-value đã hiệu chỉnh đa kiểm định Benjamini–Hochberg.
+        <b>Anomaly Score</b> hợp nhất 6 tiêu chí, mỗi tiêu chí là một kiểm định so với phân phối
+        điểm lớp <i>sẽ có</i> nếu được chấm như mặt bằng bình thường của chính môn đó, cho đúng các SV
+        đó: lệch mức (<code>level</code>), độ phân tán (<code>dispersion</code>), tỷ lệ A / trượt
+        (<code>a_rate</code>), bất tương quan với năng lực (<code>decoupling</code>), hình dạng
+        (<code>shape</code>), và lệch giữa điểm quá trình với điểm thi (<code>component</code>).
+        <i>P(bất thường)</i> là xác suất hậu nghiệm (1 − local FDR); <i>Nguồn lệch</i> cho biết lạm phát
+        nằm ở điểm quá trình, điểm thi hay cả hai.
       </div>
     </div>
   </section>
@@ -201,8 +221,8 @@
     </div>
     <div class="card" style="margin-top:14px">
       <h2>Lượt điểm cần rà soát (REVIEW_REQUIRED)</h2>
-      <p class="muted">Điểm lệch khỏi dự báo năng lực quá khoảng tin cậy 95%. Dự báo dùng
-        năng lực <i>leave-one-out</i> nên không bị chính điểm đang kiểm tra làm nhiễu.</p>
+      <p class="muted">Điểm nằm ngoài khoảng dự báo 95% (conformal) theo năng lực SV thể hiện ở các môn khác
+        (<i>leave-one-out</i>). Mỗi lượt có <b>điểm đề xuất</b> để rà soát; ưu tiên CAO khi lớp đã bị gắn cờ và lệch cùng chiều.</p>
       <div class="scroll" id="tbl-review"></div>
     </div>
   </section>
@@ -236,6 +256,33 @@
       </div>
     </div>
     <div class="card" id="stu-detail" hidden style="margin-top:14px"></div>
+  </section>
+
+  <!-- ================= CHẤM LỚP MỚI ================= -->
+  <section class="tabpanel" id="p-newclass" hidden>
+    <div class="card">
+      <h2>Chấm lớp mới — cảnh báo <u>trước khi</u> điểm được công bố</h2>
+      <div class="flow"><b>① Giảng viên nộp bảng điểm</b>→<b>② Mô hình đã hiệu chuẩn chấm trong &lt; 1 giây</b>→<b>③ Cảnh báo + bằng chứng + điểm đề xuất</b></div>
+      <p class="muted" style="margin:0 0 12px">Endpoint <code>POST /api/v1/classes/score</code>. Lớp mới
+        <b>không</b> tham gia ước lượng mô hình: so với mặt bằng của chính môn đó và năng lực mà từng SV
+        đã thể hiện ở các môn khác. Để thử, lấy bảng điểm của một lớp bình thường có sẵn, đổi mã thành
+        lớp mới và (tuỳ chọn) <b>cấy</b> một kiểu bất thường đã biết trước.</p>
+      <div class="controls">
+        <label>Bảng điểm mẫu <select id="n-class"></select></label>
+        <label>Kịch bản <select id="n-kind">
+          <option value="none">Nguyên bản (không cấy)</option>
+          <option value="lenient_compress" selected>Cho điểm đồng loạt: +m điểm, nén σ còn 40%</option>
+          <option value="level_up">Chấm dễ / đề dễ: +m điểm mọi thành phần</option>
+          <option value="level_down">Chấm quá chặt: −m điểm mọi thành phần</option>
+          <option value="process_inflation">Tự nâng điểm quá trình: KTTX +2m</option>
+          <option value="decouple">Điểm không phản ánh năng lực: xáo trộn điểm trong lớp</option>
+        </select></label>
+        <label>Cường độ m = <b id="n-mag-v">1,0</b>
+          <input id="n-mag" type="range" min="0.5" max="2" step="0.5" value="1" style="width:130px;vertical-align:middle"></label>
+        <button id="n-go">Nộp điểm &amp; chấm</button>
+      </div>
+      <div id="n-out"></div>
+    </div>
   </section>
 
   <!-- ================= API ================= -->
@@ -475,16 +522,14 @@ async function loadAnomalies() {
     {label:'TB', num:true, get:r=>nf(r.mean_score)},
     {label:'σ', num:true, get:r=>nf(r.sd_score)},
     {label:'%A', num:true, get:r=>nf((r.a_rate??0)*100,1)},
-    {label:'%trượt', num:true, get:r=>nf((r.fail_rate??0)*100,1)},
-    {label:'r_c', num:true, get:r=>nf(r.resid_leniency)},
-    {label:'q_BH', num:true, get:r=>r.level_q_bh==null?'—':Number(r.level_q_bh).toExponential(1)},
-    {label:'corr θ', num:true, get:r=>nf(r.ability_corr)},
+    {label:'Lệch mức', num:true, get:r=>(r.resid_leniency>0?'+':'')+nf(r.resid_leniency)},
     {label:'Điểm', html:true, get:r=>
       `<div style="display:flex;align-items:center;gap:7px"><div class="bar" style="flex:1">
        <i style="width:${(r.anomaly_score*100).toFixed(0)}%"></i></div>
        <b style="font-variant-numeric:tabular-nums">${nf(r.anomaly_score,3)}</b></div>`},
+    {label:'P(bất thường)', num:true, get:r=>r.anomaly_probability==null?'—':nf(r.anomaly_probability*100,0)+'%'},
     {label:'Nhãn', html:true, get:r=>pill(r.anomaly_label, LABEL_COLOR[r.anomaly_label])},
-    {label:'IF', html:true, get:r=>r.iforest_outlier?pill('ngoại lai','var(--distribution)'):'<span class="muted">—</span>'},
+    {label:'Nguồn lệch', get:r=>r.component_driver||'—'},
     {label:'Bằng chứng', key:'evidence', cls:'ev'},
   ]);
 }
@@ -518,9 +563,10 @@ async function loadPlan() {
     {label:'Học kỳ', key:'term_label'},
     {label:'Điểm', num:true, get:r=>nf(r.score_10,1)},
     {label:'Dự báo', num:true, get:r=>nf(r.predicted_score)},
-    {label:'KTC 95%', num:true, get:r=>`${nf(r.prediction_ci_lo)} – ${nf(r.prediction_ci_hi)}`},
-    {label:'z', num:true, get:r=>nf(r.prediction_z)},
-    {label:'Sau hiệu chỉnh', num:true, get:r=>nf(r.adjusted_score)},
+    {label:'Khoảng dự báo 95%', num:true, get:r=>`${nf(r.prediction_ci_lo)} – ${nf(r.prediction_ci_hi)}`},
+    {label:'Điểm đề xuất', num:true, html:true, get:r=>`<b>${nf(r.review_suggested_score,1)}</b>`},
+    {label:'Ưu tiên', html:true, get:r=>r.review_priority==='CAO'?pill('CAO','var(--atrisk)'):'<span class="muted">thường</span>'},
+    {label:'Nhãn lớp', html:true, get:r=>pill(r.anomaly_label??'NORMAL', LABEL_COLOR[r.anomaly_label??'NORMAL'])},
     {label:'Lý do', key:'review_reason', cls:'ev'},
   ]);
 }
@@ -576,7 +622,9 @@ async function showStudent(id) {
           <div class="n">chênh ${s.tci_delta>0?'+':''}${nf(s.tci_delta,3)}</div></div>
         <div class="card kpi"><div class="l">Xếp loại</div>
           <div class="v" style="font-size:17px">${pill(s.nominal_band, BAND_COLOR[s.nominal_band])} → ${pill(s.tci_band, BAND_COLOR[s.tci_band])}</div>
-          <div class="n">${esc(s.band_ambiguity)} · tin cậy ${esc(s.confidence)}</div></div>
+          <div class="n">${esc(s.band_ambiguity)} · tin cậy ${esc(s.confidence)}${s.band_probability!=null?` · P(mức) ${nf(s.band_probability*100,0)}%`:''}</div></div>
+        <div class="card kpi"><div class="l">Thứ hạng TCI</div><div class="v">${s.rank_tci??'—'}</div>
+          <div class="n">${s.rank_ci_lo!=null?`KTC 95%: ${nf(s.rank_ci_lo,0)} – ${nf(s.rank_ci_hi,0)}`:'chưa xếp hạng'} · danh nghĩa ${s.rank_nominal??'—'}</div></div>
         <div class="card kpi"><div class="l">Độ phủ</div><div class="v">${s.n_courses}</div>
           <div class="n">học phần · ${nf(s.credits_total,0)} TC · n_eff ${nf(s.n_effective,1)}</div></div>
       </div>
@@ -665,9 +713,118 @@ async function doClassify() {
   }
 }
 
+/* ---------- Chấm lớp mới ---------- */
+const KIND_VI = {none:'Nguyên bản', lenient_compress:'Cho điểm đồng loạt', level_up:'Chấm dễ',
+  level_down:'Chấm quá chặt', process_inflation:'Tự nâng điểm quá trình', decouple:'Xáo trộn điểm'};
+const CRIT_VI = {s_level:'Lệch mức điểm', s_dispersion:'Độ phân tán σ', s_a_rate:'Tỷ lệ A / trượt',
+  s_decoupling:'Bất tương quan năng lực', s_shape:'Hình dạng phân phối', s_component:'Quá trình vs thi'};
+const r1 = v => Math.round(Math.min(10, Math.max(0, v)) * 10) / 10;
+function rng32(seed){ return () => { seed = (seed*1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+
+async function loadNewClass() {
+  const r = await api(`/api/v1/classes/demo-candidates?mode=${mode()}`);
+  $('#n-class').innerHTML = r.items.map(c =>
+    `<option value="${esc(c.class_key)}">${esc(c.class_key)} · ${esc(c.course_id)} · ${esc(c.academic_year)} · ${c.n} SV · TB ${nf(c.mean_score)}</option>`).join('');
+}
+/* Cùng công thức với neu_aip.evaluation.inject (đánh giá cấy bất thường). */
+function injectRecords(recs, kind, m, weightScheme) {
+  const out = recs.map(r => ({...r}));
+  const live = out.filter(r => (r.score_10 ?? 0) > 0);
+  const comps = ['cc', 'kttx', 'final_exam', 'score_10'];
+  if (kind === 'level_up' || kind === 'level_down') {
+    const d = kind === 'level_up' ? m : -m;
+    live.forEach(r => comps.forEach(c => { if (r[c] != null) r[c] = r1(r[c] + d); }));
+  } else if (kind === 'lenient_compress') {
+    const mu = live.reduce((a, r) => a + r.score_10, 0) / live.length;
+    live.forEach(r => { r.score_10 = r1(mu + m + 0.4 * (r.score_10 - mu)); });
+  } else if (kind === 'process_inflation') {
+    const w = /(\d+)\/(\d+)\/(\d+)/.exec(weightScheme || '');
+    const wk = w ? Number(w[2]) / 100 : 0.4;
+    live.filter(r => r.kttx != null && r.final_exam != null).forEach(r => {
+      const nk = r1(r.kttx + 2 * m); r.score_10 = r1(r.score_10 + wk * (nk - r.kttx)); r.kttx = nk; });
+  } else if (kind === 'decouple') {
+    const rnd = rng32(20261218), vals = live.map(r => comps.map(c => r[c]));
+    for (let i = vals.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [vals[i], vals[j]] = [vals[j], vals[i]]; }
+    live.forEach((r, i) => comps.forEach((c, k) => { r[c] = vals[i][k]; }));
+  }
+  return out;
+}
+function scoreHist(a, b) {
+  const edges = Array.from({length: 13}, (_, i) => 4 + i * 0.5);
+  const cnt = xs => edges.map((e, i) => xs.filter(x => x != null && (i === 0 ? x < e + 0.5 : (x >= e && (i === edges.length - 1 || x < e + 0.5)))).length);
+  return {cats: edges.map((e, i) => i === 0 ? '<4,5' : nf(e, 1)), a: cnt(a), b: cnt(b)};
+}
+async function doNewClass() {
+  const out = $('#n-out'), id = $('#n-class').value, kind = $('#n-kind').value, m = Number($('#n-mag').value);
+  if (!id) return;
+  out.innerHTML = '<p class="muted">Đang chấm…</p>';
+  try {
+    const base = await api(`/api/v1/classes/${encodeURIComponent(id)}/payload?mode=${mode()}`);
+    const payload = {...base, class_id: `LMOI-${id}`, mode: mode(),
+      records: kind === 'none' ? base.records : injectRecords(base.records, kind, m, base.weight_scheme)};
+    const t0 = performance.now();
+    const r = await api('/api/v1/classes/score', {method: 'POST',
+      headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+    const ms = performance.now() - t0, L = r.lop, P = r.ke_hoach_hieu_chinh || {};
+    const flagged = L.anomaly_score >= 0.5;
+    const col = flagged ? (LABEL_COLOR[L.anomaly_label] || 'var(--atrisk)') : 'var(--advanced)';
+    const verdict = flagged ? (L.severity === 'CRITICAL' ? 'ƯU TIÊN RÀ SOÁT' : 'CẦN RÀ SOÁT') : 'BÌNH THƯỜNG';
+    const h = scoreHist(r.diem.map(d => d.score_10), r.diem.map(d => d.adjusted_score));
+    const row = (lbl, o, e, d=2, pct=false) => `<tr><td>${lbl}</td><td class="num"><b>${pct ? nf(100*o,1)+'%' : nf(o,d)}</b></td><td class="num">${pct ? nf(100*e,1)+'%' : nf(e,d)}</td></tr>`;
+    out.innerHTML = `
+      <div class="grid kpis" style="margin:16px 0 0">
+        <div class="card kpi" style="border:2px solid ${col}"><div class="l">Kết luận</div>
+          <div class="v" style="color:${col};font-size:30px">${verdict}</div>
+          <div class="n">${pill(L.anomaly_label, LABEL_COLOR[L.anomaly_label])} · ${esc(KIND_VI[kind])}${kind==='none'?'':` (m = ${nf(m,1)})`}</div></div>
+        <div class="card kpi"><div class="l">Anomaly Score</div>
+          <div class="v" style="color:${col}">${nf(L.anomaly_score,2)}</div>
+          <div class="n">ngưỡng gắn cờ 0,50 · ưu tiên 0,70</div></div>
+        <div class="card kpi"><div class="l">Tiêu chí vượt ngưỡng</div>
+          <div class="v">${Object.keys(CRIT_VI).filter(k => (L[k] ?? 0) >= 0.5).length} / 6</div>
+          <div class="n">mạnh nhất: ${esc(CRIT_VI[Object.keys(CRIT_VI).reduce((a, k) => (L[k] ?? 0) > (L[a] ?? 0) ? k : a)])}</div></div>
+        <div class="card kpi"><div class="l">Thời gian phản hồi</div>
+          <div class="v">${nf(ms,0)} ms</div>
+          <div class="n">${L.n} SV · cơ sở so sánh: ${esc(L.identification||'—')}</div></div>
+      </div>
+      <div class="evbig"><b>Bằng chứng:</b> ${esc(L.evidence || 'Không có tiêu chí nào vượt giới hạn cảnh báo — lớp nằm trong biên dao động bình thường của môn.')}</div>
+      ${r.ghi_chu?.length ? `<div class="note">${r.ghi_chu.map(esc).join('<br>')}</div>` : ''}
+      <div class="grid cols2" style="margin-top:14px">
+        <div class="card"><h2>Cường độ bằng chứng từng tiêu chí</h2>
+          <div class="crit">${Object.keys(CRIT_VI).map(k => {
+            const v = L[k] ?? 0, c = v >= 0.5 ? col : 'var(--brand)';
+            return `<span>${CRIT_VI[k]}</span><div class="bar"><i style="width:${Math.round(100*v)}%;background:${c}"></i></div><span class="num">${nf(v,2)}</span>`;
+          }).join('')}</div>
+          <p class="muted" style="font-size:13px">0 = trong biên bình thường (|z| ≤ 2); 1 = vượt xa giới hạn kiểm soát (|z| ≥ 4).</p>
+        </div>
+        <div class="card"><h2>Quan sát so với kỳ vọng của môn</h2>
+          <table><thead><tr><th>Chỉ số</th><th>Lớp nộp</th><th>Kỳ vọng*</th></tr></thead><tbody>
+            ${row('Điểm TB', L.mean_score, L.expected_mean)}
+            ${row('Độ lệch chuẩn σ', L.sd_score, L.expected_sd)}
+            ${row('Tỷ lệ điểm A', L.a_rate, L.expected_a_rate, 1, true)}
+          </tbody></table>
+          <p class="muted" style="font-size:13px">* nếu đúng các SV này được chấm như mặt bằng bình thường của môn.</p>
+        </div>
+        <div class="card"><h2>Phân phối điểm: nộp vs đề xuất sau hiệu chỉnh</h2><div id="n-hist"></div>
+          <div class="legend" style="font-size:13px"><span><i style="background:var(--ok)"></i>Điểm nộp</span>
+            <span><i style="background:var(--brand)"></i>Điểm đề xuất (shadow grade)</span></div></div>
+        <div class="card"><h2>Kế hoạch hiệu chỉnh đề xuất</h2>
+          <table><tbody>
+            <tr><td>Cổng tin cậy γ</td><td class="num"><b>${nf(P.gamma,2)}</b></td></tr>
+            <tr><td>Dịch điểm mức lớp</td><td class="num"><b>${(P.score_shift??0)>0?'+':''}${nf(P.score_shift,2)}</b></td></tr>
+            <tr><td>Hệ số giãn σ (k)</td><td class="num"><b>×${nf(P.sigma_gain_k,2)}</b></td></tr>
+            <tr><td>Hướng</td><td class="num">${esc(P.adjustment_direction || '—')}</td></tr>
+          </tbody></table>
+          <p class="muted" style="font-size:13px">Điểm gốc không bị ghi đè; Khoa xem điểm đề xuất trước khi quyết định. γ = 0 với lớp bình thường.</p></div>
+      </div>
+      <details><summary>Phản hồi JSON đầy đủ</summary><pre>${esc(JSON.stringify(r,null,2))}</pre></details>`;
+    svgGroupedBars($('#n-hist'), h.cats, [{name:'Điểm nộp', values:h.a, color:'var(--ok)'},
+      {name:'Điểm đề xuất', values:h.b, color:'var(--brand)'}], {dec:0, height:240, title:'phân phối điểm'});
+  } catch (e) { out.innerHTML = `<p class="err">Lỗi: ${esc(e.message)}</p>`; }
+}
+
 /* ---------- Tabs & khởi động ---------- */
 const LOADERS = {'p-overview':loadOverview, 'p-anomaly':loadAnomalies,
-  'p-plan':loadPlan, 'p-students':loadStudents, 'p-classify':async()=>{}};
+  'p-plan':loadPlan, 'p-students':loadStudents, 'p-newclass':loadNewClass, 'p-classify':async()=>{}};
 const loaded = new Set();
 
 function selectTab(id) {
@@ -701,6 +858,8 @@ $('#f-go').addEventListener('click', () => run(loadAnomalies));
 $('#s-go').addEventListener('click', () => run(loadStudents));
 $('#c-go').addEventListener('click', doClassify);
 $('#c-demo').addEventListener('click', loadDemo);
+$('#n-go').addEventListener('click', doNewClass);
+$('#n-mag').addEventListener('input', e => { $('#n-mag-v').textContent = nf(Number(e.target.value), 1).replace('.', ','); });
 
 loadDemo();
 selectTab('p-overview');

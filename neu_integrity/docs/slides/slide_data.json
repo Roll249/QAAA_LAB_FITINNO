@@ -1,0 +1,331 @@
+{
+ "du_lieu": {
+  "tong_luot_diem": 38342,
+  "luot_hoc_phan_lop": 36239,
+  "luot_do_an_thuc_tap": 2103,
+  "luot_cham_duoc": 34471,
+  "luot_diem_0_nghi_vang_thi": 831,
+  "luot_vang_thi_co_diem_hp": 222,
+  "luot_thieu_diem": 1019,
+  "so_sinh_vien": 5067,
+  "so_lop_hoc_phan": 877,
+  "so_mon": 93,
+  "nam_hoc": [
+   "2019-2020",
+   "2020-2021",
+   "2021-2022",
+   "2022-2023",
+   "2023-2024",
+   "2024-2025",
+   "2025-2026"
+  ]
+ },
+ "mo_hinh": {
+  "mu": 7.8141,
+  "sigma_phan_du": 0.9402,
+  "r_binh_phuong": 0.5664,
+  "so_vong_lap": 649,
+  "hoi_tu": true,
+  "lambda_sinh_vien_em": 1.629,
+  "lambda_lop_em": 1.296,
+  "sigma_e": 0.809,
+  "sigma_theta": 0.6337,
+  "sigma_delta": 0.7105,
+  "ty_le_luot_ha_trong_so_huber_pct": 16.79,
+  "sd_nang_luc_theta": 0.5046,
+  "sd_do_de_delta": 0.6971,
+  "sd_do_de_bat_thuong_r": 0.4603,
+  "so_thanh_phan_lien_thong": 19,
+  "ty_le_lop_thuoc_thanh_phan_chinh_pct": 91.59,
+  "so_lop_so_sanh_theo_nhom_tuong_duong": 21,
+  "hieu_ung_nam_hoc": {
+   "0": -0.4134,
+   "1": -0.0775,
+   "2": 0.1355,
+   "3": -0.1239,
+   "4": 0.0761,
+   "5": 0.1065,
+   "6": 0.2826
+  },
+  "hieu_ung_hoc_ky": {
+   "0": 0.0601,
+   "1": 0.0454,
+   "2": -0.1211
+  }
+ },
+ "gp1": {
+  "so_lop_cham_diem": 773,
+  "so_lop_gan_co": 14,
+  "ty_le_gan_co_pct": 1.81,
+  "so_lop_critical": 6,
+  "phan_bo_nhan": {
+   "NORMAL": 749,
+   "INSUFFICIENT_DATA": 10,
+   "HIGH_INFLATION": 6,
+   "SUSPICIOUS_DISTRIBUTION": 5,
+   "UNUSUALLY_STEEP": 3
+  },
+  "diem_bat_thuong_cao_nhat": 0.8219,
+  "kich_hoat_mot_tieu_chi": {
+   "dispersion": 7,
+   "a_rate": 4,
+   "shape": 2,
+   "component": 1
+  },
+  "tau_nguyen_nhan_chung_muc_diem": 0.428,
+  "tau_nguyen_nhan_chung_log_sigma": 0.2228,
+  "so_lop_lech_qua_trinh_thi_z3": 1,
+  "tuong_quan_spearman_voi_isolation_forest": 0.597,
+  "tuong_quan_spearman_voi_ecod": 0.5027,
+  "dong_thuan_ml": {
+   "flagged": 14,
+   "in_ml_top": 8
+  }
+ },
+ "gp2": {
+  "so_lop_hieu_chinh": 19,
+  "so_lop_ha_muc": 12,
+  "so_lop_nang_muc": 7,
+  "so_lop_gian_lai_sigma": 11,
+  "so_lop_cham_tran_bien_do": 2,
+  "luot_diem_thay_doi": 575,
+  "ty_le_luot_thay_doi_pct": 1.67,
+  "diem_tb_goc": 7.7628,
+  "diem_tb_hieu_chinh": 7.7607,
+  "bien_do_dich_lon_nhat": 2.01,
+  "so_luot_review_required": 1447,
+  "review_cao_hon_du_bao": 723,
+  "review_thap_hon_du_bao": 724,
+  "review_uu_tien_cao": 10,
+  "phan_vi_conformal": [
+   -2.72,
+   2.016
+  ],
+  "kiem_chung_tinh_chat": {
+   "trong_khoang_0_10": true,
+   "bao_toan_thu_hang_moi_lop": true,
+   "so_cap_bi_dao_thu_tu": 0,
+   "so_lop_kiem_thu_thu_hang": 774,
+   "spearman_nho_nhat_co_gia_tri_bang_nhau": 1.0,
+   "lop_sach_khong_doi_diem": true,
+   "so_luot_lop_sach": 34538,
+   "bien_do_dich_lon_nhat": 2.5
+  }
+ },
+ "gp3": {
+  "so_sinh_vien": 4985,
+  "so_sinh_vien_xep_loai_duoc": 3725,
+  "so_sinh_vien_unrated": 1260,
+  "tci_trung_binh": 3.1933,
+  "gpa_danh_nghia_trung_binh": 3.1957,
+  "chenh_tci_gpa": -0.0024,
+  "so_sinh_vien_doi_nhan": 96,
+  "ty_le_doi_nhan_pct": 2.58,
+  "phan_bo_tang_tin_cay": {
+   "LOW": 2401,
+   "HIGH": 1383,
+   "MEDIUM": 1201
+  },
+  "ty_le_nhan_vung_theo_tang": {
+   "HIGH": 5.35,
+   "LOW": 2.37,
+   "MEDIUM": 2.33
+  },
+  "xac_suat_nhan_trung_vi": 0.5515,
+  "do_rong_khoang_thu_hang_trung_vi": 2188.5,
+  "sigma_trong_sinh_vien_gp4": 0.7674,
+  "phan_phoi_truoc_sau": [
+   {
+    "band": "Advanced",
+    "truoc_n": 1103,
+    "sau_n": 1088,
+    "truoc_pct": 29.61,
+    "sau_pct": 29.21,
+    "chenh_n": -15,
+    "chenh_pct": -0.4
+   },
+   {
+    "band": "Proficient",
+    "truoc_n": 1106,
+    "sau_n": 1096,
+    "truoc_pct": 29.69,
+    "sau_pct": 29.42,
+    "chenh_n": -10,
+    "chenh_pct": -0.27
+   },
+   {
+    "band": "Intermediate",
+    "truoc_n": 1054,
+    "sau_n": 1039,
+    "truoc_pct": 28.3,
+    "sau_pct": 27.89,
+    "chenh_n": -15,
+    "chenh_pct": -0.41
+   },
+   {
+    "band": "At-Risk",
+    "truoc_n": 462,
+    "sau_n": 502,
+    "truoc_pct": 12.4,
+    "sau_pct": 13.48,
+    "chenh_n": 40,
+    "chenh_pct": 1.08
+   }
+  ],
+  "ma_tran_chuyen_nhan": {
+   "Advanced": {
+    "Advanced": 1085,
+    "Proficient": 18,
+    "Intermediate": 0,
+    "At-Risk": 0
+   },
+   "Proficient": {
+    "Advanced": 3,
+    "Proficient": 1075,
+    "Intermediate": 28,
+    "At-Risk": 0
+   },
+   "Intermediate": {
+    "Advanced": 0,
+    "Proficient": 3,
+    "Intermediate": 1009,
+    "At-Risk": 42
+   },
+   "At-Risk": {
+    "Advanced": 0,
+    "Proficient": 0,
+    "Intermediate": 2,
+    "At-Risk": 460
+   }
+  }
+ },
+ "khoa": {
+  "labels": [
+   "K58",
+   "K59",
+   "K60",
+   "K61",
+   "K62",
+   "K63",
+   "K64",
+   "K65",
+   "K66",
+   "K67"
+  ],
+  "gpa": [
+   2.652,
+   2.559,
+   3.073,
+   3.01,
+   3.086,
+   3.196,
+   3.385,
+   3.48,
+   3.385,
+   3.1
+  ],
+  "tci": [
+   2.825,
+   2.667,
+   3.123,
+   3.013,
+   3.043,
+   3.11,
+   3.298,
+   3.359,
+   3.19,
+   2.845
+  ],
+  "chenh_gpa": 0.92,
+  "chenh_tci": 0.69
+ },
+ "nam": {
+  "labels": [
+   "2019-2020",
+   "2020-2021",
+   "2021-2022",
+   "2022-2023",
+   "2023-2024",
+   "2024-2025",
+   "2025-2026"
+  ],
+  "goc": [
+   6.98,
+   7.46,
+   7.86,
+   7.57,
+   7.88,
+   7.93,
+   8.11
+  ],
+  "hieu_chinh": [
+   7.32,
+   7.5,
+   7.67,
+   7.65,
+   7.75,
+   7.77,
+   7.77
+  ]
+ },
+ "muc": {
+  "nominal_band": {
+   "Proficient": 29.7,
+   "Advanced": 29.6,
+   "Intermediate": 28.3,
+   "At-Risk": 12.4
+  },
+  "tci_band": {
+   "Intermediate": 32.9,
+   "Proficient": 29.2,
+   "Advanced": 23.0,
+   "At-Risk": 14.8
+  }
+ },
+ "l0170": {
+  "tb": [
+   9.79,
+   8.68
+  ],
+  "sd": [
+   0.21,
+   0.44
+  ],
+  "a": [
+   1.0,
+   0.66
+  ]
+ },
+ "quy_mo": [
+  {
+   "so_dong": 99799,
+   "so_lop": 2222,
+   "so_sv": 12494,
+   "giay": 32.09,
+   "bo_nho_dinh_mb": 392.8,
+   "giay_nap_va_tien_xu_ly": 3.61,
+   "giay_mo_hinh_nang_luc": 1.57,
+   "giay_giai_phap_1": 20.33
+  },
+  {
+   "so_dong": 299803,
+   "so_lop": 6666,
+   "so_sv": 37488,
+   "giay": 88.33,
+   "bo_nho_dinh_mb": 669.7,
+   "giay_nap_va_tien_xu_ly": 11.49,
+   "giay_mo_hinh_nang_luc": 5.02,
+   "giay_giai_phap_1": 53.58
+  },
+  {
+   "so_dong": 999831,
+   "so_lop": 22222,
+   "so_sv": 124957,
+   "giay": 284.73,
+   "bo_nho_dinh_mb": 2014.4,
+   "giay_nap_va_tien_xu_ly": 36.81,
+   "giay_mo_hinh_nang_luc": 16.73,
+   "giay_giai_phap_1": 173.35
+  }
+ ]
+}

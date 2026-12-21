@@ -1,0 +1,129 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><style>
+@page{size:A4;margin:14mm 14mm 16mm}
+body{font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:#1B2726;font-size:10.5pt;line-height:1.45;margin:0}
+h1{font-family:Cambria,Georgia,serif;color:#1F4E4A;font-size:22pt;margin:0 0 2px}
+h2{font-family:Cambria,Georgia,serif;color:#1F4E4A;font-size:16pt;margin:0 0 8px}
+.sub{color:#5F6672;margin:0 0 10px;font-size:10pt}
+.zone{border:2px dashed #9AA0A6;border-radius:12px;padding:10px 12px 12px;margin-bottom:8px;position:relative}
+.zone>.tag{position:absolute;top:-11px;left:14px;background:#fff;padding:0 8px;font-weight:700;color:#5F6672;font-size:9.5pt;letter-spacing:.5px}
+.row{display:flex;gap:10px;align-items:stretch}
+.box{flex:1;background:#EEF4F3;border-radius:9px;padding:7px 10px}
+.box.core{background:#1F4E4A;color:#fff}
+.box.core .k,.box.core .d{color:#e6efee}
+.box.star{background:#1A7A6C;color:#fff}
+.box.star .k,.box.star .d{color:#eaf6f3}
+.box.out{background:#fbf3df}
+.k{font-weight:700;font-size:10.5pt;color:#1F4E4A}
+.n{display:inline-block;width:18px;height:18px;border-radius:50%;background:#1A7A6C;color:#fff;text-align:center;
+  font-size:9.5pt;line-height:18px;margin-right:6px;font-weight:700}
+.box.core .n{background:#C08A12}
+.d{font-size:9pt;color:#33403f;margin-top:2px}
+.d b{color:#1A7A6C}
+.box.core .d b{color:#f3c04f}
+.arr{text-align:center;color:#1A7A6C;font-size:15pt;line-height:1;margin:2px 0}
+.arr small{font-size:9.5pt;font-weight:600;vertical-align:middle;margin-left:6px}
+.split{display:flex;gap:10px}
+.split>div{flex:1}
+.mode{font-size:9pt;font-weight:700;color:#C08A12;margin:0 0 4px}
+.legend{font-size:8.5pt;color:#5F6672;margin-top:4px}
+.page{page-break-before:always}
+table{border-collapse:collapse;width:100%;font-size:8.9pt;line-height:1.38}
+th{background:#1F4E4A;color:#fff;text-align:left;padding:5px 7px;font-weight:600}
+td{border-bottom:1px solid #dfe6e4;padding:3.5px 6px;vertical-align:top}
+td:first-child{font-weight:700;color:#1F4E4A;width:21%}
+td:nth-child(2){width:41%}
+tr.grp td{background:#EEF4F3;color:#1A7A6C;font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-size:8.8pt}
+.note{background:#fbf3df;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:9.5pt}
+</style></head><body>
+
+<h1>Pipeline NEU-AIP</h1>
+<p class="sub">Dữ liệu BTC: 38.342 lượt điểm · 5.067 sinh viên · 877 lớp · 93 môn · 7 năm học — toàn bộ chạy cục bộ, không gửi dữ liệu ra ngoài</p>
+
+<div class="zone"><span class="tag">OFFLINE · neu-aip run · ~12 giây cho cả hai chế độ</span>
+  <div class="row">
+    <div class="box"><div class="k"><span class="n">1</span>Nạp &amp; kiểm tra chất lượng</div>
+      <div class="d">Đổi tên cột, ép kiểu, báo lỗi nếu cấu trúc đổi · đối chiếu điểm thành phần (<b>73</b> dòng lệch) · cờ vắng thi (<b>222</b> lượt) · trùng lặp</div></div>
+    <div class="box"><div class="k"><span class="n">2</span>Tiền xử lý</div>
+      <div class="d">Quy đổi thang 4 · trục năm / học kỳ · tách đồ án–thực tập (<b>2.103</b> lượt) · loại điểm 0 khỏi phân phối → <b>34.471</b> lượt chấm được</div></div>
+  </div>
+  <div class="arr">▼</div>
+  <div class="box core"><div class="k" style="color:#fff"><span class="n">3</span>Mô hình lõi Năng lực – Độ dễ (dùng chung cho 3 giải pháp)</div>
+    <div class="d">Điểm = <b>μ</b> + <b>θ</b> năng lực SV + <b>δ</b> độ dễ lớp + ε &nbsp;·&nbsp; δ = β<sub>năm</sub> + β<sub>kỳ</sub> + β<sub>môn</sub> + <b>r</b> (độ dễ bất thường)<br>
+    Backfitting O(n) · co ngót ước lượng bằng EM (λ<sub>SV</sub> 1,63 / λ<sub>lớp</sub> 1,30) · Huber chống ngoại lai · kiểm tra liên thông đồ thị SV–lớp (19 thành phần) · R² = 0,566</div></div>
+  <div class="arr">▼</div>
+  <div class="box"><div class="k"><span class="n">4</span>Giải pháp 1 — Phát hiện lớp bất thường</div>
+    <div class="d">Dự báo từng lượt điểm bằng năng lực leave-one-out → thống kê 6 tiêu chí (lệch mức, σ, tỷ lệ A/trượt, bất tương quan năng lực, hình dạng, quá trình vs thi)
+    → null Monte Carlo có điều chỉnh rủi ro + τ theo môn → z từng tiêu chí → <b>Anomaly Score, nhãn, bằng chứng</b> · đối chiếu Isolation Forest + ECOD · <b>lưu bộ hiệu chuẩn</b> → <b>14/773 lớp</b> gắn cờ</div></div>
+  <div class="arr">▼<small>rẽ hai chế độ hiệu chỉnh</small></div>
+  <div class="split">
+    <div><p class="mode">within_cohort — so sánh SV cùng khoá</p><p class="mode">cross_cohort — thêm khử lạm phát theo năm</p></div>
+  </div>
+  <div class="row">
+    <div class="box"><div class="k"><span class="n">5</span>Giải pháp 2 — Hiệu chỉnh điểm</div>
+      <div class="d">Tầng 1: trừ độ dễ bất thường r · Tầng 2: giãn lại σ bị nén · cổng tin cậy γ (lớp bình thường γ = 0) · kiểm chứng: điểm trong [0;10], <b>0</b> cặp đảo thứ hạng, lớp sạch giữ nguyên · REVIEW_REQUIRED (conformal) + điểm đề xuất · <b>không ghi đè điểm gốc</b></div></div>
+    <div class="box"><div class="k"><span class="n">6</span>Giải pháp 3 — Năng lực thực chất (TCI)</div>
+      <div class="d">TCI = trung bình có trọng số (tín chỉ × độ tin cậy học phần × độ gần thời gian) của điểm đã hiệu chỉnh · khoảng tin cậy bootstrap · xác suất từng mức · khoảng tin cậy thứ hạng · báo cáo chẩn đoán · UNRATED khi &lt; 2 học phần</div></div>
+  </div>
+  <div class="arr">▼</div>
+  <div class="box out"><div class="k"><span class="n">7</span>Xuất kết quả</div>
+    <div class="d">Artifact: <b>model.json</b> + parquet có dấu vân tay dữ liệu &amp; cấu hình · bảng CSV · 10 biểu đồ · đánh giá: <code>neu-aip evaluate benchmark | new-class | scale</code></div></div>
+</div>
+<div class="arr" style="margin:2px 0 14px">▼<small>nạp artifact (&lt; 0,1 giây)</small></div>
+<div class="zone"><span class="tag">ONLINE · neu-aip serve · FastAPI + dashboard</span>
+  <div class="row">
+    <div class="box star"><div class="k" style="color:#fff">★ POST /classes/score — chấm lớp mới</div>
+      <div class="d">Giảng viên nộp điểm → mô hình <b style="color:#f3c04f">đóng băng</b> (năng lực SV lịch sử + mặt bằng môn đã hiệu chuẩn) → kết luận, bằng chứng, điểm đề xuất · ~0,3 giây/lớp</div></div>
+    <div class="box"><div class="k">POST /classify · /classify/batch</div>
+      <div class="d">Nhận điểm của SV → TCI, khoảng tin cậy, xếp loại (yêu cầu đề bài)</div></div>
+    <div class="box"><div class="k">GET /anomalies · /adjustment-plan · /students/{id} · /data-quality</div>
+      <div class="d">Dashboard 6 tab cho Khoa</div></div>
+  </div>
+</div>
+<p class="legend">API dùng đúng các hàm của pipeline batch (một nguồn sự thật). Quy mô: 1 triệu lượt điểm ≈ 5 phút, 2 GB bộ nhớ · 100 kiểm thử tự động.</p>
+
+<div class="page">
+<h2>Hạn chế của mô hình</h2>
+<table>
+<tr><th>Hạn chế</th><th>Ảnh hưởng</th><th>Hướng khắc phục</th></tr>
+<tr class="grp"><td colspan="3">Về phương pháp</td></tr>
+<tr><td>1. Mô hình cộng tính, năng lực một chiều</td>
+ <td>Giả định “chấm dễ” cộng đều cho mọi SV trong lớp; không mô hình hoá việc chỉ nâng điểm SV yếu, hay năng lực khác nhau theo nhóm môn. Mô hình giải thích 57% biến thiên (R² = 0,566).</td>
+ <td>Thêm số hạng tương tác lớp × năng lực; năng lực đa chiều theo nhóm môn (phân tích nhân tố trước khi khớp).</td></tr>
+<tr><td>2. Có bất thường không phát hiện được</td>
+ <td>Dịch cả lớp ±0,5 điểm nằm trong dao động bình thường (τ ≈ 0,43): không tách được (AUC 0,53–0,61). Dịch ±1 điểm chỉ bắt ~20–27%; tự nâng điểm quá trình chỉ ~10%.</td>
+ <td>Theo dõi xu hướng nhiều kỳ của cùng môn / người chấm; bổ sung dữ liệu đề thi, hình thức thi.</td></tr>
+<tr><td>3. Định danh phụ thuộc chồng lấn sinh viên</td>
+ <td>21 lớp gần như không có SV học môn khác trong dữ liệu (gồm L0170): không tách được “SV giỏi” với “chấm dễ”, chỉ so với mặt bằng môn (giả định nhóm tương đương).</td>
+ <td>Bổ sung điểm đầu vào hoặc dữ liệu đa khoa; kết quả đã gắn nhãn cơ sở so sánh để Khoa biết mức tin cậy.</td></tr>
+<tr><td>4. Trôi điểm theo môn</td>
+ <td>Ví dụ M057: 6,7 → 9,8 trong 6 năm. Biến thiên “bình thường” của môn bị phóng to → kém nhạy với lớp lạm phát trong chính môn đó.</td>
+ <td>Thêm chỉ báo trôi điểm cấp môn (xu hướng theo năm của từng môn).</td></tr>
+<tr><td>5. Đánh giá bán tổng hợp</td>
+ <td>Kịch bản cấy bất thường do nhóm thiết kế; gian lận thật có thể có dạng khác; chưa có nhãn thật để kiểm chứng.</td>
+ <td>Thu kết quả rà soát thật của Khoa làm nhãn, hiệu chuẩn lại ngưỡng và trọng số.</td></tr>
+<tr><td>6. TCI phân giải thấp</td>
+ <td>Khoảng tin cậy ~±0,35, gần bằng một dải xếp loại; ~70% SV có khoảng tin cậy phủ ≥ 3 mức; thứ hạng chi tiết không đáng tin.</td>
+ <td>Dùng xác suất thuộc mức và khoảng tin cậy cho quyết định; coi 4 nhãn là chỉ báo định hướng, không phải cổng cứng.</td></tr>
+<tr><td>7. Ngưỡng và trọng số chọn theo nghiệp vụ</td>
+ <td>Trọng số 6 tiêu chí, cổng γ (0,40 → 0,80), nửa đời 8 học kỳ… chọn theo benchmark, chưa hiệu chuẩn với quyết định thật của Khoa.</td>
+ <td>Mọi hằng số nằm trong <code>config.py</code>, chỉnh được; hiệu chuẩn theo phản hồi rà soát.</td></tr>
+<tr><td>8. Năm học mới chưa có trong mô hình</td>
+ <td>Lớp mới thuộc năm chưa có dùng mặt bằng năm gần nhất → nếu lạm phát tiếp diễn, nhiều lớp có thể bị coi là bất thường.</td>
+ <td>Chạy lại hiệu chuẩn mỗi học kỳ (pipeline ~12 giây).</td></tr>
+<tr class="grp"><td colspan="3">Về dữ liệu</td></tr>
+<tr><td>9. Độ phủ rất lệch</td>
+ <td>Chỉ SV khoa KH06 học nhiều môn; 1.260/4.985 SV không đủ dữ liệu để xếp loại (UNRATED).</td>
+ <td>Mở rộng dữ liệu toàn trường; hệ thống đã báo “chưa đủ dữ liệu” thay vì đoán.</td></tr>
+<tr><td>10. Điểm 0 lẫn vắng thi / bỏ học; chỉ có điểm lần 1</td>
+ <td>Không phân biệt được lý do điểm 0; chưa tính học lại, thi lại.</td>
+ <td>Bổ sung mã lý do điểm 0 và lịch sử thi lại; hiện xử lý bảo thủ (loại khỏi phân phối, đếm riêng).</td></tr>
+<tr><td>11. Thời khoá biểu không ghép được</td>
+ <td>Mã học phần / lớp đánh riêng nên chưa khai thác được ca học, phòng học.</td>
+ <td>Cần bảng ánh xạ mã từ phòng đào tạo.</td></tr>
+<tr><td>12. Không có giảng viên, hình thức thi, ngành, điểm đầu vào</td>
+ <td>Kết luận chỉ dừng ở mức lớp học phần, không quy trách nhiệm cá nhân.</td>
+ <td>Bổ sung các trường này (có kiểm soát quyền riêng tư) để phân tích sâu hơn.</td></tr>
+</table>
+<div class="note"><b>Cách nói khi thuyết trình:</b> các hạn chế 2, 3, 6 là kết luận rút ra <i>từ dữ liệu</i> và đã được hệ thống thể hiện minh bạch (nhãn cơ sở so sánh, khoảng tin cậy, UNRATED), không phải lỗi bị che giấu.</div>
+</div>
+</body></html>
